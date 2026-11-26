@@ -30,10 +30,11 @@ export const eventsList: Event[] = [
   {
     slug: 'to-inhabit-the-yes',
     title: 'To Inhabit the Yes — Possible Worlds',
-    date: '2026-12-14',
+    date: ['2026-11-26', '2026-11-27'],
     location: 'Berlin, DE',
+    time: '20:15',
     venue: 'PIP Studio',
-    link: 'https://www.instagram.com/p/Daw1VakjesQ/?img_index=1'
+    link: 'https://www.instagram.com/p/DfwP2zHjYLn/?img_index=1'
   },
   {
     slug: 'organism-sehsuechte-2026',
@@ -46,7 +47,7 @@ export const eventsList: Event[] = [
   },
   {
     slug: 'experimental-commons-2026-04-30',
-    title: 'Experimental Commons | Residency Showcase',
+    title: 'Experimental Commons – Residency Showcase',
     date: '2026-04-30',
     time: '14:00 – 15:00',
     location: 'Berlin, DE',
