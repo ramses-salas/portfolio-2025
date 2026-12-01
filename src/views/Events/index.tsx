@@ -12,7 +12,8 @@ export function Events() {
   const location = useLocation()
   const { t } = useTranslation()
   const locale = useLocale()
-  useDocumentHead(getPageContent('events', locale)?.frontmatter.seo)
+  const seo = getPageContent('events', locale)?.frontmatter.seo
+  useDocumentHead(seo)
   const { scrollTo } = useScrollbar()
 
   const upcoming = getUpcomingEvents()
@@ -25,6 +26,7 @@ export function Events() {
 
   return (
     <div className="flex min-h-screen w-full flex-col gap-30 pt-30 lg:gap-40 lg:pt-40">
+      {seo && <h1 className="sr-only">{seo.title}</h1>}
       {upcoming.length > 0 && (
         <EventsSection
           id="upcoming-events"

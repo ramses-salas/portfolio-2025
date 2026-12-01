@@ -4,11 +4,12 @@ import {
   useScrollRig,
   styles,
 } from '@14islands/r3f-scroll-rig'
-import { Suspense, useRef } from 'react'
+import { Suspense, useContext, useRef } from 'react'
 import { WebGLImage } from './WebGLImage'
 import { LoadingIndicator } from '../LoadingIndicatior'
 import { ImageDialog, type ImageDialogRef } from './ImageDialog'
 import type { MediaAsset } from '../../config/projects'
+import { MediaAltContext } from './altContext'
 
 interface ImageProps extends MediaAsset {
   loading?: 'eager' | 'lazy'
@@ -17,6 +18,7 @@ interface ImageProps extends MediaAsset {
 
 export function Image({
   src,
+  alt,
   thresholdWhite,
   thresholdGray,
   mediaClass,
@@ -28,9 +30,12 @@ export function Image({
   const img = useRef<HTMLImageElement>(null)
   const dialogRef = useRef<ImageDialogRef>(null)
   const { hasSmoothScrollbar } = useScrollRig()
-  
+  const fallbackAlt = useContext(MediaAltContext)
+  const altText = alt ?? fallbackAlt
+
   // Check if this image is preloaded
-  const preloadedTextures = typeof window !== 'undefined' ? (window as any).__preloadedTextures : null
+  const preloadedTextures =
+    typeof window !== 'undefined' ? (window as any).__preloadedTextures : null
   const isPreloaded = preloadedTextures && preloadedTextures.has(src)
 
   const handleClick = () => {
@@ -52,7 +57,7 @@ export function Image({
           ref={img}
           loading={loading}
           src={src}
-          alt={src}
+          alt={altText}
         />
       </div>
       {hasSmoothScrollbar && (
@@ -71,7 +76,9 @@ export function Image({
           </ScrollScene>
         </UseCanvas>
       )}
-      {!disableDialog && <ImageDialog ref={dialogRef} src={src} alt={src} />}
+      {!disableDialog && (
+        <ImageDialog ref={dialogRef} src={src} alt={altText} />
+      )}
     </div>
   )
 }

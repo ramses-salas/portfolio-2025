@@ -26,9 +26,11 @@ export function About() {
 
   return (
     <div className="flex min-h-screen w-full flex-col gap-20 lg:gap-30">
+      {about && <h1 className="sr-only">{about.frontmatter.seo.title}</h1>}
       <div className="absolute top-0 right-0 max-h-full max-w-full flex-1">
         <AsciiImage
           src="/about-background.webp"
+          alt={t('about.portraitAlt')}
           cellSize={10}
           exposure={2}
           spacing={0}

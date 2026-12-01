@@ -61,7 +61,7 @@ export function Web() {
               className="relative aspect-video"
               data-cursor-text="EXPLORE"
             >
-              <Image {...project.thumbnail} />
+              <Image alt={project.title} {...project.thumbnail} />
               <span
                 id={project.slug}
                 className={`lg:text-l text-l font-pp-neue-montreal absolute text-sm text-white lowercase ${project.thumbnail.labelClass}`}

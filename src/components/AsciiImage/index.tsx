@@ -11,6 +11,8 @@ import { LoadingIndicator } from '../LoadingIndicatior'
 
 interface AsciiImageProps {
   src: string
+  /** Empty by default: the ASCII rendering is treated as decorative. */
+  alt?: string
   /** Pixel size (in image space) of each glyph cell. Lower = more detail. */
   cellSize?: number
   /** Gap between glyphs, as a fraction of the cell (0 = touching, up to ~0.49). */
@@ -28,6 +30,7 @@ interface AsciiImageProps {
 
 export function AsciiImage({
   src,
+  alt = '',
   cellSize = 12,
   spacing = 0,
   exposure = 1,
@@ -49,7 +52,7 @@ export function AsciiImage({
           ref={img}
           loading={loading}
           src={src}
-          alt={src}
+          alt={alt}
         />
         {!hasSmoothScrollbar && (
           <StaticAsciiCanvas

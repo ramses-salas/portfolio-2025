@@ -1,24 +1,33 @@
 /**
  * Post-build step: emits one `index.html` per route and locale, each a copy of
  * the built SPA shell with its own <html lang>, <title>, description,
- * canonical, OG/Twitter tags, JSON-LD description and hreflang alternates.
+ * canonical, OG/Twitter tags, JSON-LD description and hreflang alternates,
+ * plus the route's rendered page content inside `#root`. Also writes
+ * `sitemap.xml` and `robots.txt`.
  *
- * The app itself stays client-rendered (`createRoot`); this only makes the
- * static HTML that crawlers and link previews fetch carry the right metadata.
+ * The content comes from the SSR bundle built from `src/entry-server.tsx`
+ * (`dist-ssr/`). The app itself stays client-rendered: `createRoot` replaces
+ * the static markup on load, so the static HTML only has to be right for
+ * crawlers and link previews.
  *
  * Metadata comes from the `seo` frontmatter of the MDX files in `content/`.
  * Project routes are discovered from `content/projects/*`; the page routes
  * are listed below and must match `src/router/index.tsx`.
  *
  * The locale list and URL scheme mirror `src/i18n/locales.ts`
- * (default locale at `/x`, others at `/<locale>/x`).
+ * (default locale at `/x`, others at `/<locale>/x`). Public URLs end in a
+ * slash (`/about/`): each page is served from `<route>/index.html` and the
+ * host redirects `/about` to `/about/`, so canonicals, alternates and the
+ * sitemap point at the URL that actually answers.
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import matter from 'gray-matter'
 
 const SITE_URL = 'https://ramsessalas.com'
 const DIST = 'dist'
+const SSR_ENTRY = 'dist-ssr/entry-server.js'
 const CONTENT = 'content'
 const LOCALES = ['en', 'es']
 const DEFAULT_LOCALE = 'en'
@@ -51,14 +60,19 @@ function localizedRoute(route, locale) {
   return route === '/' ? `/${locale}/` : `/${locale}${route}`
 }
 
-async function readSeo(directory, locale) {
+/** Public URL of a route: always with a trailing slash. */
+function publicUrl(route, locale) {
+  return `${SITE_URL}${localizedRoute(route, locale).replace(/\/?$/, '/')}`
+}
+
+async function readFrontmatter(directory, locale) {
   const file = path.join(directory, `${locale}.mdx`)
   if (!(await exists(file))) return undefined
-  const { seo } = matter(await fs.readFile(file, 'utf8')).data
-  if (!seo?.title || !seo?.description) {
+  const data = matter(await fs.readFile(file, 'utf8')).data
+  if (!data.seo?.title || !data.seo?.description) {
     throw new Error(`${file}: frontmatter needs seo.title and seo.description`)
   }
-  return seo
+  return data
 }
 
 /** Every route with the locales that actually have content for it. */
@@ -89,14 +103,19 @@ async function collectRoutes() {
   const routes = []
   for (const { route, directory } of entries) {
     const seoByLocale = {}
+    let listed = true
     for (const locale of LOCALES) {
-      const seo = await readSeo(directory, locale)
-      if (seo) seoByLocale[locale] = seo
+      const data = await readFrontmatter(directory, locale)
+      if (!data) continue
+      seoByLocale[locale] = data.seo
+      // `soon` articles are not linked from the site yet, so keep them out
+      // of the sitemap until they are published.
+      if (data.status === 'soon') listed = false
     }
     if (!seoByLocale[DEFAULT_LOCALE]) {
       throw new Error(`${directory}: missing ${DEFAULT_LOCALE}.mdx`)
     }
-    routes.push({ route, seoByLocale })
+    routes.push({ route, seoByLocale, listed })
   }
   return routes
 }
@@ -121,7 +140,10 @@ function setMetaContent(html, attribute, key, value) {
   )
 }
 
-function renderHead(template, { locale, seo, homeSeo, canonical, alternates }) {
+function renderPage(
+  template,
+  { locale, seo, homeSeo, canonical, alternates, body }
+) {
   let html = template
 
   html = replaceOnce(
@@ -167,12 +189,12 @@ function renderHead(template, { locale, seo, homeSeo, canonical, alternates }) {
     'JSON-LD script'
   )
 
-  const links = [
-    ...alternates.map(
+  const links = alternates
+    .map(
       ({ hreflang, href }) =>
         `<link rel="alternate" hreflang="${hreflang}" href="${href}">`
-    ),
-  ].join('\n      ')
+    )
+    .join('\n      ')
   html = replaceOnce(
     html,
     /<\/head>/,
@@ -180,42 +202,94 @@ function renderHead(template, { locale, seo, homeSeo, canonical, alternates }) {
     '</head>'
   )
 
+  html = replaceOnce(
+    html,
+    /<div id="root"><\/div>/,
+    () => `<div id="root">${body}</div>`,
+    '<div id="root">'
+  )
+
   return html
 }
 
+function renderSitemap(entries) {
+  const urls = entries.map(({ loc, alternates }) => {
+    const links = alternates
+      .map(
+        ({ hreflang, href }) =>
+          `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${href}"/>`
+      )
+      .join('\n')
+    return `  <url>\n    <loc>${loc}</loc>\n${links}\n  </url>`
+  })
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.join('\n')}
+</urlset>
+`
+}
+
 async function main() {
+  const { render } = await import(pathToFileURL(path.resolve(SSR_ENTRY)).href)
   const template = await fs.readFile(path.join(DIST, 'index.html'), 'utf8')
   const routes = await collectRoutes()
   const homeRoute = routes.find(({ route }) => route === '/')
+  const sitemapEntries = []
   let count = 0
 
-  for (const { route, seoByLocale } of routes) {
+  for (const { route, seoByLocale, listed } of routes) {
     const locales = LOCALES.filter((locale) => seoByLocale[locale])
-    const urlFor = (locale) => `${SITE_URL}${localizedRoute(route, locale)}`
     const alternates = [
-      ...locales.map((locale) => ({ hreflang: locale, href: urlFor(locale) })),
-      { hreflang: 'x-default', href: urlFor(DEFAULT_LOCALE) },
+      ...locales.map((locale) => ({
+        hreflang: locale,
+        href: publicUrl(route, locale),
+      })),
+      { hreflang: 'x-default', href: publicUrl(route, DEFAULT_LOCALE) },
     ]
 
     for (const locale of locales) {
       const homeSeo =
         homeRoute.seoByLocale[locale] ?? homeRoute.seoByLocale[DEFAULT_LOCALE]
-      const html = renderHead(template, {
+      const canonical = publicUrl(route, locale)
+
+      let body
+      try {
+        body = render(route, locale)
+      } catch (error) {
+        throw new Error(`Rendering ${localizedRoute(route, locale)} failed`, {
+          cause: error,
+        })
+      }
+
+      const html = renderPage(template, {
         locale,
         seo: seoByLocale[locale],
         homeSeo,
-        canonical: urlFor(locale),
+        canonical,
         alternates,
+        body,
       })
 
       const outDir = path.join(DIST, localizedRoute(route, locale))
       await fs.mkdir(outDir, { recursive: true })
       await fs.writeFile(path.join(outDir, 'index.html'), html)
+      if (listed) sitemapEntries.push({ loc: canonical, alternates })
       count += 1
     }
   }
 
-  console.log(`Prerendered head for ${count} pages (${routes.length} routes).`)
+  await fs.writeFile(
+    path.join(DIST, 'sitemap.xml'),
+    renderSitemap(sitemapEntries)
+  )
+  await fs.writeFile(
+    path.join(DIST, 'robots.txt'),
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`
+  )
+
+  console.log(
+    `Prerendered ${count} pages (${routes.length} routes), sitemap.xml and robots.txt.`
+  )
 }
 
 main().catch((error) => {

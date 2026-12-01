@@ -33,7 +33,11 @@ export function InstallationLinkThumbnail({
       className={`relative transition hover:text-white lg:text-[#909090] ${className}`}
       data-cursor-text="EXPLORE"
     >
-      <Image className="h-full w-full" {...thumbnailProps} />
+      <Image
+        className="h-full w-full"
+        alt={installation.title}
+        {...thumbnailProps}
+      />
       <span
         id={installation.slug}
         className={

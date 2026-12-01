@@ -20,7 +20,8 @@ import { useScrollbar } from '@14islands/r3f-scroll-rig'
 export function Archive() {
   const { t } = useTranslation()
   const locale = useLocale()
-  useDocumentHead(getPageContent('archive', locale)?.frontmatter.seo)
+  const seo = getPageContent('archive', locale)?.frontmatter.seo
+  useDocumentHead(seo)
   const isMobile = useIsMobile()
   const previewRef = useRef<HTMLDivElement>(null)
   const previewImgRef = useRef<HTMLImageElement>(null)
@@ -80,6 +81,7 @@ export function Archive() {
       className="flex min-h-screen w-full flex-col gap-10"
       onMouseMove={trackPreview}
     >
+      {seo && <h1 className="sr-only">{seo.title}</h1>}
       <div className="mt-20 flex flex-col gap-4">
         <p className="font-pp-neue-montreal text-xs text-gray-600">
           {'> ls -la ./work --sort=date'}
@@ -127,6 +129,8 @@ export function Archive() {
         >
           <img
             ref={previewImgRef}
+            // Swapped to the hovered project's thumbnail by showPreview().
+            src={projects[0]?.thumbnail.src}
             alt=""
             className="h-full w-full object-cover"
           />

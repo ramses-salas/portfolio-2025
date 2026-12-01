@@ -64,6 +64,7 @@
     "back": "← devblog"
   },
   "about": {
+    "portraitAlt": "Retrato de Ramses Salas",
     "eventsHeading": "Eventos",
     "eventsLink": "Ver eventos próximos y pasados",
     "total": "total {{n}} entradas",

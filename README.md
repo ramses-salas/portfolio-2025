@@ -6,7 +6,7 @@ This project is developed with a local first AI assisted workflow.
 ## ✨ Features
 
 - **English and Spanish** - `/es/*` mirrors every route; prose and project layout are written in MDX
-- **Per-route static HTML** - each route and locale gets its own `index.html` with the right title, description, canonical URL, Open Graph tags and `hreflang` alternates
+- **Per-route static HTML** - each route and locale gets its own `index.html` with the page content rendered in (from `src/entry-server.tsx`), plus the right title, description, canonical URL, Open Graph tags and `hreflang` alternates; the build also writes `sitemap.xml` and `robots.txt`
 - **React 19** with TypeScript support
 - **Three.js & React Three Fiber** for the 3D graphics
 - **GSAP animations** with scroll triggers and advanced effects

@@ -19,7 +19,8 @@ const ROW_CLASS =
 export function Devblog() {
   const { t } = useTranslation()
   const locale = useLocale()
-  useDocumentHead(getPageContent('devblog', locale)?.frontmatter.seo)
+  const seo = getPageContent('devblog', locale)?.frontmatter.seo
+  useDocumentHead(seo)
   const { scrollTo } = useScrollbar()
   const articles = getArticles(locale)
 
@@ -38,6 +39,7 @@ export function Devblog() {
 
   return (
     <div className="flex min-h-screen w-full flex-col gap-10">
+      {seo && <h1 className="sr-only">{seo.title}</h1>}
       <div className="mt-20 flex flex-col gap-4">
         <p className="font-pp-neue-montreal text-xs text-gray-600">
           {'> ls -la ./devblog --sort=date'}

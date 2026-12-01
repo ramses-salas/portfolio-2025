@@ -17,6 +17,7 @@ import { useParams } from 'react-router-dom'
 import { useScrollbar } from '@14islands/r3f-scroll-rig'
 import { useLayoutEffect } from 'react'
 import { Video } from './Video'
+import { MediaAltContext } from './Image/altContext'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { getProjectContent } from '../content/loader'
 import { MdxSection } from '../content/MdxSection'
@@ -164,7 +165,9 @@ export function ProjectTemplate() {
         </div>
       </div>
       <div className="mx-auto my-20 lg:w-[80%]">
-        <MdxSection Content={mdx.Content} section="gallery" />
+        <MediaAltContext.Provider value={project.title}>
+          <MdxSection Content={mdx.Content} section="gallery" />
+        </MediaAltContext.Provider>
       </div>
       <div className="credits mb-20 text-center font-[100]">
         <MdxSection Content={mdx.Content} section="credits" />

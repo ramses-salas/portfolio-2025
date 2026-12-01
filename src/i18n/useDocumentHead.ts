@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { DEFAULT_LOCALE, LOCALES, localizePath } from './locales'
+import { localizePath } from './locales'
 import { useLocale } from './useLocale'
 
 export const SITE_URL = 'https://ramsessalas.com'
@@ -11,15 +11,12 @@ export interface DocumentHead {
 }
 
 /**
- * Canonical path for a pathname: no trailing slash, except the root and the
- * bare locale roots (`/`, `/es/`), which match the prerendered files.
+ * Canonical path for a pathname: always with one trailing slash (`/about/`,
+ * `/es/`), matching the prerendered `<route>/index.html` files and the URLs
+ * the host redirects to.
  */
 export function canonicalPath(pathname: string): string {
-  const trimmed = pathname.replace(/\/+$/, '') || '/'
-  const isLocaleRoot = LOCALES.some(
-    (locale) => locale !== DEFAULT_LOCALE && trimmed === `/${locale}`
-  )
-  return isLocaleRoot ? `${trimmed}/` : trimmed
+  return `${pathname.replace(/\/+$/, '')}/`
 }
 
 function upsert(

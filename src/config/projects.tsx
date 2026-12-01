@@ -18,6 +18,8 @@ import { DEFAULT_LOCALE, type Locale } from '../i18n/locales'
 
 export interface MediaAsset {
   src: string
+  /** Describes the image for screen readers and search engines. */
+  alt?: string
   thresholdWhite: number
   thresholdGray: number
   mediaClass?: string

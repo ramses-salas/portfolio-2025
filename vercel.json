@@ -1,6 +1,7 @@
 {
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
+  "trailingSlash": true,
   "rewrites": [
     {
       "source": "/(.*)",

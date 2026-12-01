@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender-head.js",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender-head.js",
     "typecheck": "tsc -b",
     "deploy": "node scripts/deploy.js",
     "lint": "eslint .",

@@ -1,0 +1,37 @@
+/**
+ * Build-time render of one route, used by `scripts/prerender-head.js` to put
+ * the page content into each route's static HTML for crawlers.
+ *
+ * The tree mirrors `main.tsx` with `StaticRouter` in place of `BrowserRouter`.
+ * Anything that needs the browser (WebGL canvas, smooth scroll, cursor) is
+ * rendered from effects or behind `SSRSafe`, so it is simply absent here. The
+ * client does not hydrate this markup: `createRoot` replaces it on load.
+ */
+import { StrictMode } from 'react'
+import { renderToString } from 'react-dom/server'
+import { StaticRouter } from 'react-router-dom'
+import App from './App.tsx'
+import { AppPreloader } from './components/AppPreloader'
+import { IntroProvider } from './contexts/IntroContext'
+import { LocaleProvider } from './i18n/LocaleContext'
+import { basenameFor, localizePath, type Locale } from './i18n/locales'
+
+/** `route` is the unprefixed path (`/about`); `locale` picks the language. */
+export function render(route: string, locale: Locale): string {
+  return renderToString(
+    <StrictMode>
+      <LocaleProvider locale={locale}>
+        <IntroProvider>
+          <AppPreloader>
+            <StaticRouter
+              basename={basenameFor(locale)}
+              location={localizePath(route, locale)}
+            >
+              <App />
+            </StaticRouter>
+          </AppPreloader>
+        </IntroProvider>
+      </LocaleProvider>
+    </StrictMode>
+  )
+}

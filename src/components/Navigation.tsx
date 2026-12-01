@@ -79,6 +79,10 @@ function NavigationComponent({ isVisible, onClose }: NavigationProps) {
     { to: '/devblog', key: 'devblog', cursor: 'DEVBLOG' },
   ]
 
+  // No `document` when the page is prerendered at build time. The menu is
+  // hidden until opened, so leaving it out of the static HTML loses nothing.
+  if (typeof document === 'undefined') return null
+
   return createPortal(
     <div
       ref={navigationRef}
