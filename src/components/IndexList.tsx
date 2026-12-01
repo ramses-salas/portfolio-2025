@@ -92,26 +92,36 @@ export function IndexList({
     <div ref={containerRef} className="relative w-full">
       <a id={id} className="absolute -top-30 left-0"></a>
 
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={isOpen}
-        aria-label={t('about.toggleList', { title })}
+      {/* The folder name is the section's <h2> (for crawlers and screen
+          readers). The toggle lives inside it and its ::after stretches over
+          the whole row, so the full row stays clickable as before. */}
+      <div
         id={`${id}-header`}
-        className={`${id}-header-line group flex w-full items-center justify-between gap-4 py-5 text-left`}
+        className={`${id}-header-line group relative flex w-full items-center justify-between gap-4 py-5`}
       >
-        <span className="font-pp-neue-montreal text-xl text-gray-300 lowercase transition-colors duration-300 group-hover:text-white lg:text-base">
-          /{label}
-        </span>
+        <h2>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={isOpen}
+            aria-label={t('about.toggleList', { title })}
+            className="font-pp-neue-montreal cursor-pointer text-left text-xl text-gray-300 lowercase transition-colors duration-300 group-hover:text-white after:absolute after:inset-0 after:content-[''] lg:text-base"
+          >
+            /{label}
+          </button>
+        </h2>
         <span className="flex items-center gap-4">
           <span className="font-pp-neue-montreal text-xs tracking-wide text-gray-600 uppercase">
             {count}
           </span>
-          <span className="font-pp-neue-montreal w-4 text-center text-base text-gray-500 transition-colors duration-300 group-hover:text-white">
+          <span
+            aria-hidden="true"
+            className="font-pp-neue-montreal w-4 text-center text-base text-gray-500 transition-colors duration-300 group-hover:text-white"
+          >
             {isOpen ? '\u2212' : '+'}
           </span>
         </span>
-      </button>
+      </div>
 
       <AccordionContent isOpen={isOpen}>
         <div className="flex flex-col gap-4 border-l border-white/10 py-1 pb-8 pl-5 lg:pl-8">
@@ -127,7 +137,7 @@ export function IndexList({
               const rowContent = (
                 <>
                   <span className={metaClassName}>{item.meta ?? '—'}</span>
-                  <span className="font-pp-neue-montreal text-base font-light text-gray-300 transition-colors duration-300 group-hover:text-white">
+                  <h3 className="font-pp-neue-montreal text-base font-light text-gray-300 transition-colors duration-300 group-hover:text-white">
                     {item.subLinks && item.subLinks.length > 0 ? (
                       <>
                         {item.label}:{' '}
@@ -153,7 +163,7 @@ export function IndexList({
                     ) : (
                       <span data-scramble={item.label}>{item.label}</span>
                     )}
-                  </span>
+                  </h3>
                   {item.tag && (
                     <span className={`${metaClassName} lg:text-right`}>
                       {item.tag}

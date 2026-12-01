@@ -1,15 +1,20 @@
 import { useTranslation } from 'react-i18next'
 import { IndexList, type IndexListItem } from '../../components/IndexList'
-import { experienceList, formatPeriod } from '../../config/about'
+import { experienceList, formatPeriod, localizeEntry } from '../../config/about'
+import { useLocale } from '../../i18n/useLocale'
 
 export function Experience() {
   const { t } = useTranslation()
-  const items: IndexListItem[] = experienceList.map((entry) => ({
-    slug: entry.slug,
-    meta: formatPeriod(entry),
-    label: entry.role,
-    tag: entry.organization,
-  }))
+  const locale = useLocale()
+  const items: IndexListItem[] = experienceList.map((original) => {
+    const entry = localizeEntry(original, locale)
+    return {
+      slug: entry.slug,
+      meta: formatPeriod(entry),
+      label: entry.role,
+      tag: entry.organization,
+    }
+  })
 
   return (
     <IndexList

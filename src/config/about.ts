@@ -3,6 +3,7 @@
  * experience / training / residencies timelines. Kept here (rather than
  * inline in the views) to match the `events` / `projects` config pattern.
  */
+import type { Locale } from '../i18n/locales'
 
 export interface Publication {
   slug: string
@@ -32,6 +33,30 @@ export interface TimelineEntry {
    * several workshops grouped under one entry). Mutually exclusive with `link`.
    */
   subLinks?: { label: string; url?: string }[]
+  /**
+   * Spanish overrides for the fields that read better translated. Anything
+   * left out (course titles, job titles, proper names) stays as written.
+   * `subLinks` overrides labels by position.
+   */
+  es?: { role?: string; organization?: string; subLinks?: string[] }
+}
+
+/** The entry with its text in `locale`, falling back to the English fields. */
+export function localizeEntry(
+  entry: TimelineEntry,
+  locale: Locale
+): TimelineEntry {
+  const overrides = locale === 'es' ? entry.es : undefined
+  if (!overrides) return entry
+  return {
+    ...entry,
+    role: overrides.role ?? entry.role,
+    organization: overrides.organization ?? entry.organization,
+    subLinks: entry.subLinks?.map((sub, index) => ({
+      ...sub,
+      label: overrides.subLinks?.[index] ?? sub.label,
+    })),
+  }
 }
 
 /** Formats "2016" / "2016-10" for display, e.g. "Oct 2016". */
@@ -108,6 +133,11 @@ export const experienceList: TimelineEntry[] = [
     role: 'Member of the NIT Organizing Committee',
     organization:
       'Natural Information Technologies VII & VIII International Conference',
+    es: {
+      role: 'Miembro del comité organizador de NIT',
+      organization:
+        'Conferencia Internacional Natural Information Technologies VII y VIII',
+    },
     start: 2016,
     end: 2017,
   },
@@ -115,6 +145,7 @@ export const experienceList: TimelineEntry[] = [
     slug: 'dance-technology-laboratory',
     role: 'Member of the Dance and Technology Laboratory',
     organization: 'Universidad Carlos III de Madrid',
+    es: { role: 'Miembro del Laboratorio de Danza y Tecnología' },
     start: 2016,
     end: 2017,
   },
@@ -122,6 +153,10 @@ export const experienceList: TimelineEntry[] = [
     slug: 'natural-computing-researcher',
     role: 'Member of the Group of Natural Computing, AI Department',
     organization: 'Polytechnic University of Madrid',
+    es: {
+      role: 'Miembro del Grupo de Computación Natural, Departamento de Inteligencia Artificial',
+      organization: 'Universidad Politécnica de Madrid',
+    },
     start: 2015,
     end: 2017,
   },
@@ -129,6 +164,10 @@ export const experienceList: TimelineEntry[] = [
     slug: 'upm-junior-web-android-developer',
     role: 'Web & Android Developer Intern',
     organization: 'Polytechnic University of Madrid',
+    es: {
+      role: 'Desarrollador web y Android en prácticas',
+      organization: 'Universidad Politécnica de Madrid',
+    },
     start: 2015,
     end: 2017,
   },
@@ -144,13 +183,13 @@ export const trainingList: TimelineEntry[] = [
     end: 2026,
     link: 'https://www.instagram.com/p/DUnrBH0FNxB/',
   },
-   {
+  {
     slug: 'figd-3d-specialist',
     role: '3D Specialist: 3D-Design, Modeling & Rendering',
     organization: 'FIGD Fachinstitut für Informatik und Grafikdesign',
     start: 2025,
     end: 2025,
-    link: 'https://www.figd-akademie.de/visual-artist-3d-specialist/'
+    link: 'https://www.figd-akademie.de/visual-artist-3d-specialist/',
   },
   {
     slug: 'advanced-prototyping-awwwards',
@@ -160,7 +199,7 @@ export const trainingList: TimelineEntry[] = [
     end: 2025,
     link: 'https://www.awwwards.com/academy/course/advanced-prototyping-from-early-ideas-to-rich-interactions',
   },
-   {
+  {
     slug: 'scripting-sound-live-coding',
     role: 'Scripting Sound: Artistic Practices in Live Coding',
     organization: 'MotionLab.Berlin',
@@ -174,7 +213,7 @@ export const trainingList: TimelineEntry[] = [
     organization: 'Three.js Journey',
     start: 2024,
     end: 2025,
-    link: 'https://threejs-journey.com/lessons/introduction#'
+    link: 'https://threejs-journey.com/lessons/introduction#',
   },
   {
     slug: 'creative-coding-2-domestika',
@@ -188,6 +227,16 @@ export const trainingList: TimelineEntry[] = [
     slug: 'motionlab-fabrication-workshops',
     role: 'Fabrication Workshops',
     organization: 'MotionLab.Berlin',
+    es: {
+      role: 'Talleres de fabricación',
+      subLinks: [
+        'Corte y grabado láser',
+        'Mecanizado CNC de 3 ejes',
+        'Impresión 3D (FDM y SLA)',
+        'Laboratorio de electrónica',
+        'Taller de madera',
+      ],
+    },
     start: 2024,
     end: 2024,
     subLinks: [
@@ -195,24 +244,29 @@ export const trainingList: TimelineEntry[] = [
         label: 'Laser Cutting & Engraving',
         url: 'https://www.eventbrite.com/e/workshop-introduction-to-laser-cutting-and-engraving-tickets-344635563247',
       },
-      { label: '3-Axis CNC Machining',
+      {
+        label: '3-Axis CNC Machining',
         url: 'https://www.eventbrite.com/e/workshop-introduction-to-3-axis-cnc-machining-tickets-671318410437?aff=eemailordconf&ref=eemailordconf&utm_campaign=order_confirm&utm_medium=email&utm_source=eventbrite&utm_term=viewevent',
-       },
-      { label: '3D Printing (FDM & SLA)',
+      },
+      {
+        label: '3D Printing (FDM & SLA)',
         url: 'https://www.eventbrite.com/e/workshop-introduction-to-3d-printing-with-fdm-sla-technology-tickets-637955049727',
-       },
-      { label: 'Electronics Lab',
+      },
+      {
+        label: 'Electronics Lab',
         url: 'https://www.eventbrite.com/e/intro-to-the-wurth-elektronik-lab-tickets-949795994387',
-       },
-      { label: 'Wood Lab',
+      },
+      {
+        label: 'Wood Lab',
         url: 'https://www.eventbrite.com/e/workshop-introduction-to-wood-lab-tickets-637952241327?utm_source=eventbrite&utm_medium=email&utm_campaign=reminder_attendees_48hour_email&utm_term=eventname&ref=eemaileventremind',
-       },
+      },
     ],
   },
   {
     slug: 'uc3m-computer-science',
     role: "Bachelor's Degree in Computer Science and Engineering",
     organization: 'Universidad Carlos III de Madrid',
+    es: { role: 'Grado en Ingeniería Informática' },
     start: 2011,
     end: 2017,
     link: 'https://www.uc3m.es/bachelor-degree/computer-science',
@@ -224,6 +278,7 @@ export const residenciesList: TimelineEntry[] = [
   {
     slug: 'experimental-commons-residency',
     role: 'Experimental Commons: Working Residency',
+    es: { role: 'Experimental Commons: residencia de trabajo' },
     organization: 'CCCBerlin × A MAZE',
     start: 2026,
     end: 2026,
@@ -231,6 +286,7 @@ export const residenciesList: TimelineEntry[] = [
   {
     slug: 'art-space-in-exile-hotel-continental',
     role: 'Myths of Tomorrow: Artist Residency',
+    es: { role: 'Myths of Tomorrow: residencia artística' },
     organization: 'Art Space in Exile · Hotel Continental',
     start: 2026,
     end: 2026,

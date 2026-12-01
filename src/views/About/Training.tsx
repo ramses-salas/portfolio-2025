@@ -1,17 +1,22 @@
 import { useTranslation } from 'react-i18next'
 import { IndexList, type IndexListItem } from '../../components/IndexList'
-import { trainingList, formatPeriod } from '../../config/about'
+import { trainingList, formatPeriod, localizeEntry } from '../../config/about'
+import { useLocale } from '../../i18n/useLocale'
 
 export function Training() {
   const { t } = useTranslation()
-  const items: IndexListItem[] = trainingList.map((entry) => ({
-    slug: entry.slug,
-    meta: formatPeriod(entry),
-    label: entry.role,
-    tag: entry.organization,
-    link: entry.link,
-    subLinks: entry.subLinks,
-  }))
+  const locale = useLocale()
+  const items: IndexListItem[] = trainingList.map((original) => {
+    const entry = localizeEntry(original, locale)
+    return {
+      slug: entry.slug,
+      meta: formatPeriod(entry),
+      label: entry.role,
+      tag: entry.organization,
+      link: entry.link,
+      subLinks: entry.subLinks,
+    }
+  })
 
   return (
     <IndexList
