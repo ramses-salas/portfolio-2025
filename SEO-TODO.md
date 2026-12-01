@@ -1,0 +1,62 @@
+# SEO to-do
+
+What's already done: prerendered page content in both languages, trailing-slash
+URLs everywhere (enforced by the build), `sitemap.xml` and `robots.txt`, one
+`<h1>` per page, real alt text fallbacks, and JSON-LD for the Person, events and
+projects (see `src/seo/`).
+
+Effort: **S** < 1 h · **M** a few hours · **L** a day or more
+
+## 1. Right after deploying
+
+- [ ] **S** Submit `https://ramsessalas.com/sitemap.xml` in Google Search Console
+- [ ] **S** Request indexing with URL Inspection for home, `/about/`, `/events/` and two or three project pages
+- [ ] **S** Add the site to Bing Webmaster Tools (it can import from Search Console)
+- [ ] **S** Check `/`, `/events/` and a project page in the [Rich Results Test](https://search.google.com/test/rich-results) and [validator.schema.org](https://validator.schema.org)
+
+## 2. Quick wins
+
+- [ ] **S** Per-page `og:image`: project pages still share the logo as preview image. Use the project thumbnail (in `scripts/prerender-head.js`), so links shared on social media and chats show the work
+- [x] **S** Add the Vimeo profile to `sameAs` in `index.html`
+- [ ] **S** Add ORCID (free, fits the published papers) and, if you have one, Wikidata to `sameAs` too
+- [ ] **S** GitHub profile: name "Ramses Salas", bio, website `https://ramsessalas.com`, a profile README, pin the portfolio and creative-coding repos
+- [ ] **S** Same one-line bio and a link to the site on Instagram, LinkedIn and Behance
+- [ ] **S** Event copy cleanup in `src/config/events.ts`: consistent dashes ("19:00 - 21:00" vs "–", "Hotel Continental —" vs "-"), sentence case for "El mundo que imaginamos", check the overnight ranges for Synthara and Acid Reflux
+
+## 3. Before the next announced event
+
+- [ ] **M** Add optional `image`, street `address` and short `description` fields to events and output them in `src/seo/eventsJsonLd.ts`. Google needs them before it shows an event result
+- [ ] **S** Fill them in for the upcoming event
+- [ ] **S** Redeploy after the event ends (the home page's "upcoming" markup is decided at build time), or set up a scheduled Netlify build hook to rebuild weekly
+
+## 4. Content
+
+- [ ] **M** Real alt text for gallery images: add `alt="…"` to `<Image>` in the project MDX files, starting with the projects you most want found
+- [ ] **M** Spanish version of the devblog article (`content/articles/<slug>/es.mdx`). Until then the Spanish URL shows the English text with an English canonical
+- [ ] **M** A short intro paragraph on Archive and Devblog (around 100 words each today)
+- [ ] **L** Keep publishing devblog articles. New, linked content is what brings recurring visits from search
+
+## 5. Links from other sites (biggest ranking factor left)
+
+- [ ] **M** Ask festivals, venues and collaborators to link to the matching project page, for example Sehsüchte → `/project/organismus/`, Art Space in Exile → `/project/the-post-human-shop/`
+- [ ] **M** Add your site link wherever you're credited: festival programs, residency pages, collaborators' sites, press
+- [ ] **S** Optional: register the old `ramjsm` GitHub name with a second account so old links can't be taken over
+
+## 6. Technical
+
+- [ ] **M** Measure Core Web Vitals with [PageSpeed Insights](https://pagespeed.web.dev) on home and a project page (mobile)
+- [ ] **L** Speed up first content: the preloader waits for WebGL assets before showing the page. Consider showing content first and loading the effects after
+- [ ] **M** Split the main JavaScript bundle (Vite warns about large chunks): load Three.js / R3F parts lazily
+- [ ] **M** Real 404 page: unknown URLs currently return the home page with status 200 (Netlify SPA fallback), which Google treats as soft 404s
+- [ ] **S** `BlogPosting` JSON-LD for devblog articles (author, date, headline)
+
+## 7. Optional structured data (low priority)
+
+- [ ] **S** Residencies and training as organizations linked to the Person (data in `src/config/about.ts`)
+- [ ] **M** Collaborators from project credits as `contributor` (needs a person/organization split)
+- [ ] **M** `VideoObject` for project videos (needs upload dates, or Google flags them as incomplete)
+
+## 8. Monitoring
+
+- [ ] **S** In 2–4 weeks: Search Console indexing report, Events report, queries for your name and project titles
+- [ ] **S** Every few months: re-run PageSpeed Insights and the Rich Results Test, check for crawl errors
