@@ -9,6 +9,7 @@ import {
 } from '../utils/homeAssets'
 import gsap from 'gsap'
 import { useIntro } from '../contexts/IntroContext'
+import { SSRSafe } from './SSRSafe'
 
 /**
  * Preloader component that loads critical assets
@@ -138,7 +139,11 @@ export function AppPreloader({ children }: { children: React.ReactNode }) {
               <AssetPreloader onComplete={handleAssetsReady} />
             </Suspense>
           </Canvas>
-          <LoadingIndicator visible={!areAssetsReady} />
+          {/* Client-only: otherwise "Loading 000" ends up as text in every
+              prerendered page that crawlers read. */}
+          <SSRSafe>
+            <LoadingIndicator visible={!areAssetsReady} />
+          </SSRSafe>
         </div>
       )}
     </>
