@@ -12,9 +12,7 @@
  * - Year-only dates are kept as years, without times.
  */
 import { getEventDates, type Event } from '../config/events'
-
-const SITE_URL = 'https://ramsessalas.com'
-const PERSON_ID = `${SITE_URL}/#person`
+import { PERSON_ID, eventId, projectWorkId } from './ids'
 
 /** Time zone for the country code at the end of `location` ("Berlin, DE"). */
 const TIME_ZONES: Record<string, string> = {
@@ -135,12 +133,15 @@ export function eventJsonLd(event: Event): JsonLd {
 
   return withoutUndefined({
     ...common,
-    '@id': `${SITE_URL}/events/#${event.slug}`,
+    '@id': eventId(event.slug),
     url: event.link,
     startDate: first.startDate,
     // Without an end time, a multi-day event ends on its last date (no time).
     endDate: last.endDate ?? (dates.length > 1 ? dates.at(-1) : undefined),
     performer: { '@id': PERSON_ID },
+    workFeatured: event.project
+      ? { '@id': projectWorkId(event.project) }
+      : undefined,
     subEvent:
       occurrences.length > 1
         ? occurrences.map((times) => withoutUndefined({ ...common, ...times }))

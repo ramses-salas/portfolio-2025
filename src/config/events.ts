@@ -20,6 +20,8 @@ export interface Event {
   /** Specific venue / space name, e.g. "Hotel Continental". */
   venue?: string
   link?: string
+  /** Slug of the project shown at this event, when it has a project page. */
+  project?: string
 }
 
 /** Normalizes the `date` field to an array for iteration. */
@@ -34,10 +36,11 @@ export const eventsList: Event[] = [
     location: 'Berlin, DE',
     time: '20:15',
     venue: 'PIP Studio',
-    link: 'https://www.instagram.com/p/DfwP2zHjYLn/?img_index=1'
+    link: 'https://www.instagram.com/p/DfwP2zHjYLn/?img_index=1',
   },
   {
     slug: 'organism-sehsuechte-2026',
+    project: 'organismus',
     title: 'Organism',
     date: ['2026-04-23', '2026-04-25'],
     time: '20:30 – 21:30',
@@ -47,6 +50,7 @@ export const eventsList: Event[] = [
   },
   {
     slug: 'experimental-commons-2026-04-30',
+    project: 'sing-or-sink',
     title: 'Experimental Commons – Residency Showcase',
     date: '2026-04-30',
     time: '14:00 – 15:00',
@@ -57,6 +61,7 @@ export const eventsList: Event[] = [
   // Past events sourced from the About page "Participations" list.
   {
     slug: 'posthuman-shop-2026',
+    project: 'the-post-human-shop',
     title: 'Posthuman Shop: Vorspiel 2026',
     date: '2026-02-18',
     time: '19:00 – 20:00',
@@ -66,6 +71,7 @@ export const eventsList: Event[] = [
   },
   {
     slug: 'radical-tenderness-2026',
+    project: 'radical-tenderness',
     title: 'Radical Tenderness',
     venue: 'Supersoft WTF',
     time: '18:00 – 22:00',
@@ -84,6 +90,7 @@ export const eventsList: Event[] = [
   },
   {
     slug: 'myths-of-tomorrow-2025',
+    project: 'the-post-human-shop',
     title: 'Myths of Tomorrow: Showcase',
     date: '2025-09-25',
     time: '17:00 – 22:00',
@@ -102,6 +109,7 @@ export const eventsList: Event[] = [
   },
   {
     slug: 'raw-skpz-open-studios-2023',
+    project: 'the-magic-box',
     title: 'Open Studios',
     venue: 'RAW SKPZ ',
     location: 'Berlin, DE',
@@ -115,11 +123,12 @@ export const eventsList: Event[] = [
     venue: 'Studios Illux',
     location: 'Leipzig, DE',
     date: '2023-07-22',
-    time: '20:00 – 22:00', 
+    time: '20:00 – 22:00',
     link: 'https://www.instagram.com/stories/highlights/18053552674947801/?hl=en',
   },
   {
     slug: 'synthara-conscious-madness-2023',
+    project: 'synthara',
     title: 'Synthara',
     date: ['2023-08-21', '2023-09-03'],
     time: '18:00 – 12:00',
@@ -129,6 +138,7 @@ export const eventsList: Event[] = [
   },
   {
     slug: 'as-below-so-above-willow-2020',
+    project: 'as-below-so-above',
     title: 'As Below So Above',
     date: '2021-12-04',
     time: '18:00 – 22:00',
@@ -147,6 +157,7 @@ export const eventsList: Event[] = [
   },
   {
     slug: 'juliette-un-real-desires-2019',
+    project: 'juliette',
     title: 'Juliette — Un_Real Desires',
     date: '2019-10-27',
     time: '14:00 – 20:00',

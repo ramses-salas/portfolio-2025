@@ -17,6 +17,7 @@ import { LocaleProvider } from './i18n/LocaleContext'
 import { basenameFor, localizePath, type Locale } from './i18n/locales'
 import { getPastEvents, getUpcomingEvents } from './config/events'
 import { eventJsonLd } from './seo/eventsJsonLd'
+import { projectPageJsonLd } from './seo/projectJsonLd'
 
 /** `route` is the unprefixed path (`/about`); `locale` picks the language. */
 export function render(route: string, locale: Locale): string {
@@ -43,10 +44,16 @@ export function render(route: string, locale: Locale): string {
 /**
  * Page-specific JSON-LD nodes for `route`, beyond the site-wide Person and
  * WebSite graph in `index.html`. Each page only describes what it shows:
- * the events page lists every event, the home page only upcoming ones.
+ * the events page lists every event, the home page only upcoming ones, a
+ * project page its work and the events it was shown at.
  * "Upcoming" is decided at build time, so a deploy refreshes it.
  */
-export function structuredData(route: string): Record<string, unknown>[] {
+export function structuredData(
+  route: string,
+  locale: Locale
+): Record<string, unknown>[] {
+  const project = route.match(/^\/project\/([^/]+)$/)
+  if (project) return projectPageJsonLd(project[1], locale)
   switch (route) {
     case '/events':
       return [...getUpcomingEvents(), ...getPastEvents()].map(eventJsonLd)

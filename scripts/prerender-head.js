@@ -304,7 +304,7 @@ async function main() {
         canonical,
         alternates,
         body,
-        jsonLd: structuredData(route),
+        jsonLd: structuredData(route, locale),
       })
 
       const outDir = path.join(DIST, pagePath)
