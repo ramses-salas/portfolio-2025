@@ -142,7 +142,7 @@ function setMetaContent(html, attribute, key, value) {
 
 function renderPage(
   template,
-  { locale, seo, homeSeo, canonical, alternates, body }
+  { locale, seo, homeSeo, canonical, alternates, body, jsonLd = [] }
 ) {
   let html = template
 
@@ -195,10 +195,19 @@ function renderPage(
         `<link rel="alternate" hreflang="${hreflang}" href="${href}">`
     )
     .join('\n      ')
+  // Page-specific structured data (e.g. the events on /events/), as its own
+  // block next to the site-wide Person/WebSite graph.
+  const pageJsonLd =
+    jsonLd.length > 0
+      ? `\n      <script type="application/ld+json">${JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': jsonLd,
+        }).replace(/</g, '\\u003c')}</script>`
+      : ''
   html = replaceOnce(
     html,
     /<\/head>/,
-    () => `      ${links}\n  </head>`,
+    () => `      ${links}${pageJsonLd}\n  </head>`,
     '</head>'
   )
 
@@ -249,7 +258,9 @@ ${urls.join('\n')}
 }
 
 async function main() {
-  const { render } = await import(pathToFileURL(path.resolve(SSR_ENTRY)).href)
+  const { render, structuredData } = await import(
+    pathToFileURL(path.resolve(SSR_ENTRY)).href
+  )
   const template = await fs.readFile(path.join(DIST, 'index.html'), 'utf8')
   const routes = await collectRoutes()
   const homeRoute = routes.find(({ route }) => route === '/')
@@ -293,6 +304,7 @@ async function main() {
         canonical,
         alternates,
         body,
+        jsonLd: structuredData(route),
       })
 
       const outDir = path.join(DIST, pagePath)
