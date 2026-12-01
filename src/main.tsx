@@ -12,7 +12,8 @@ import { basenameFor } from './i18n/locales'
 // (scripts/prerender-head.js) only carry the right <head> for crawlers.
 //
 // The basename keeps every in-app link and navigate() call inside the current
-// language (`<Link to="/about">` renders `/es/about` on Spanish pages).
+// language (`<Link to="/about/">` renders `/es/about/` on Spanish pages).
+// Internal paths end in a slash, the URL each prerendered page is served at.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LocaleProvider>

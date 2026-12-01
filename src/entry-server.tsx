@@ -25,7 +25,9 @@ export function render(route: string, locale: Locale): string {
           <AppPreloader>
             <StaticRouter
               basename={basenameFor(locale)}
-              location={localizePath(route, locale)}
+              // The URL the page is served at (`/es/about/`), so links built
+              // from the current path, like the language switcher, match it.
+              location={localizePath(route.replace(/\/?$/, '/'), locale)}
             >
               <App />
             </StaticRouter>

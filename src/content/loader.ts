@@ -46,6 +46,8 @@ interface MdxModule<Frontmatter> {
 export interface MdxDocument<Frontmatter> {
   Content: ComponentType<MDXProps>
   frontmatter: Frontmatter
+  /** The language this document is written in: the default one when the requested translation is missing. */
+  locale: Locale
 }
 
 // Eager so lookups stay synchronous. Files live outside `src/`, in `content/`.
@@ -68,10 +70,16 @@ function resolve<Frontmatter>(
   name: string,
   locale: Locale
 ): MdxDocument<Frontmatter> | undefined {
+  const translated = modules[`/content/${directory}/${name}/${locale}.mdx`]
   const module =
-    modules[`/content/${directory}/${name}/${locale}.mdx`] ??
-    modules[`/content/${directory}/${name}/${DEFAULT_LOCALE}.mdx`]
-  return module && { Content: module.default, frontmatter: module.frontmatter }
+    translated ?? modules[`/content/${directory}/${name}/${DEFAULT_LOCALE}.mdx`]
+  return (
+    module && {
+      Content: module.default,
+      frontmatter: module.frontmatter,
+      locale: translated ? locale : DEFAULT_LOCALE,
+    }
+  )
 }
 
 /**

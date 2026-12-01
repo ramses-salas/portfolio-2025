@@ -17,7 +17,7 @@ interface BioBlock {
 
 const blocks: BioBlock[] = [
   { key: 'exploration' },
-  { key: 'background', cta: { to: '/archive' } },
+  { key: 'background', cta: { to: '/archive/' } },
 ]
 
 export function Bio() {

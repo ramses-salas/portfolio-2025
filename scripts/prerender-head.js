@@ -212,6 +212,25 @@ function renderPage(
   return html
 }
 
+/**
+ * Internal links must use the same URL format as the canonicals and the
+ * sitemap: a trailing slash (`/about/`, `/project/zama/?filter=all`).
+ * Without it every link costs a 301 redirect, so the build fails instead.
+ */
+function assertSlashedLinks(body, pagePath) {
+  const unslashed = new Set()
+  for (const [, href] of body.matchAll(/<a\b[^>]*\bhref="(\/[^"]*)"/g)) {
+    const [pathname] = href.split(/[?#]/)
+    const isFile = /\.[a-z0-9]+$/i.test(pathname)
+    if (!isFile && !pathname.endsWith('/')) unslashed.add(href)
+  }
+  if (unslashed.size > 0) {
+    throw new Error(
+      `${pagePath}: internal links without a trailing slash: ${[...unslashed].join(', ')}`
+    )
+  }
+}
+
 function renderSitemap(entries) {
   const urls = entries.map(({ loc, alternates }) => {
     const links = alternates
@@ -236,6 +255,7 @@ async function main() {
   const homeRoute = routes.find(({ route }) => route === '/')
   const sitemapEntries = []
   let count = 0
+  let fallbacks = 0
 
   for (const { route, seoByLocale, listed } of routes) {
     const locales = LOCALES.filter((locale) => seoByLocale[locale])
@@ -247,33 +267,41 @@ async function main() {
       { hreflang: 'x-default', href: publicUrl(route, DEFAULT_LOCALE) },
     ]
 
-    for (const locale of locales) {
+    // Every locale gets a page, because the app links to every route in every
+    // language. A missing translation renders the default-language content
+    // (as the app does), canonicalizes to the default-language URL and stays
+    // out of the sitemap and the hreflang alternates.
+    for (const locale of LOCALES) {
+      const translated = locales.includes(locale)
       const homeSeo =
         homeRoute.seoByLocale[locale] ?? homeRoute.seoByLocale[DEFAULT_LOCALE]
-      const canonical = publicUrl(route, locale)
+      const canonical = publicUrl(route, translated ? locale : DEFAULT_LOCALE)
+      const pagePath = localizedRoute(route, locale)
 
       let body
       try {
         body = render(route, locale)
       } catch (error) {
-        throw new Error(`Rendering ${localizedRoute(route, locale)} failed`, {
-          cause: error,
-        })
+        throw new Error(`Rendering ${pagePath} failed`, { cause: error })
       }
+      assertSlashedLinks(body, pagePath)
 
       const html = renderPage(template, {
         locale,
-        seo: seoByLocale[locale],
+        seo: seoByLocale[locale] ?? seoByLocale[DEFAULT_LOCALE],
         homeSeo,
         canonical,
         alternates,
         body,
       })
 
-      const outDir = path.join(DIST, localizedRoute(route, locale))
+      const outDir = path.join(DIST, pagePath)
       await fs.mkdir(outDir, { recursive: true })
       await fs.writeFile(path.join(outDir, 'index.html'), html)
-      if (listed) sitemapEntries.push({ loc: canonical, alternates })
+      if (listed && translated) {
+        sitemapEntries.push({ loc: canonical, alternates })
+      }
+      if (!translated) fallbacks += 1
       count += 1
     }
   }
@@ -288,7 +316,7 @@ async function main() {
   )
 
   console.log(
-    `Prerendered ${count} pages (${routes.length} routes), sitemap.xml and robots.txt.`
+    `Prerendered ${count} pages (${routes.length} routes, ${fallbacks} showing untranslated content), sitemap.xml and robots.txt.`
   )
 }
 

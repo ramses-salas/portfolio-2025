@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { localizePath } from './locales'
+import { localizePath, type Locale } from './locales'
 import { useLocale } from './useLocale'
 
 export const SITE_URL = 'https://ramsessalas.com'
@@ -8,6 +8,12 @@ export const SITE_URL = 'https://ramsessalas.com'
 export interface DocumentHead {
   title: string
   description?: string
+  /**
+   * Language of the page's content when it differs from the URL's, i.e. a
+   * missing translation shown in the default language. The canonical then
+   * points at that language's URL, matching the prerendered HTML.
+   */
+  contentLocale?: Locale
 }
 
 /**
@@ -50,6 +56,7 @@ export function useDocumentHead(head: DocumentHead | undefined) {
   const locale = useLocale()
   const title = head?.title
   const description = head?.description
+  const canonicalLocale = head?.contentLocale ?? locale
 
   useEffect(() => {
     if (title) document.title = title
@@ -68,8 +75,8 @@ export function useDocumentHead(head: DocumentHead | undefined) {
         'link',
         { rel: 'canonical' },
         'href',
-        `${SITE_URL}${canonicalPath(localizePath(pathname, locale))}`
+        `${SITE_URL}${canonicalPath(localizePath(pathname, canonicalLocale))}`
       )
     }
-  }, [title, description, pathname, locale])
+  }, [title, description, pathname, canonicalLocale])
 }

@@ -42,7 +42,7 @@ export function ProjectTemplate() {
   // Every project renders from content/projects/<slug>/<locale>.mdx, falling
   // back to the default language when a translation is missing.
   const mdx = slug ? getProjectContent(slug, locale) : undefined
-  useDocumentHead(mdx?.frontmatter.seo)
+  useDocumentHead(mdx && { ...mdx.frontmatter.seo, contentLocale: mdx.locale })
 
   useLayoutEffect(() => {
     ;(scrollTo as any)(0, { immediate: true })
@@ -179,7 +179,7 @@ export function ProjectTemplate() {
             {projects.map((p, index) => (
               <Link
                 key={p.slug}
-                to={`/project/${p.slug}`}
+                to={`/project/${p.slug}/`}
                 className={
                   p.slug === project.slug
                     ? 'page-number text-xl'
@@ -195,7 +195,7 @@ export function ProjectTemplate() {
       )}
       {nextProject && (
         <div className="mt-4 mb-16 flex items-end justify-end text-right">
-          <Link to={`/project/${nextProject.slug}?filter=${filter}`}>
+          <Link to={`/project/${nextProject.slug}/?filter=${filter}`}>
             <div className="font-syne text-stroke-gray-100 text-stroke-1 mb-1 text-5xl text-transparent">{`${nextProject.title}`}</div>
             <div className="text-l opacity-50">{`${t('project.upNext')} ${t(`categories.${nextProject.category}`)}`}</div>
           </Link>

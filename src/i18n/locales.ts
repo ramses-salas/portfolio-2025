@@ -41,22 +41,24 @@ export function stripLocale(path: string): string {
  * Re-targets a path (query and hash preserved) to `locale`:
  * `localizePath('/about', 'es')` -> `/es/about`,
  * `localizePath('/es/about', 'en')` -> `/about`,
- * `localizePath('/', 'es')` -> `/es`.
+ * `localizePath('/', 'es')` -> `/es/` (with the slash its page is served at).
  */
 export function localizePath(path: string, locale: Locale): string {
   const [pathname, suffix] = splitSuffix(stripLocale(path))
   if (locale === DEFAULT_LOCALE) return `${pathname}${suffix}`
-  const prefixed = pathname === '/' ? `/${locale}` : `/${locale}${pathname}`
+  const prefixed = pathname === '/' ? `/${locale}/` : `/${locale}${pathname}`
   return `${prefixed}${suffix}`
 }
 
 /**
- * Router basename for a locale: none for the default locale, `/es` for
+ * Router basename for a locale: none for the default locale, `/es/` for
  * Spanish. With a basename, every in-app link and `navigate()` call stays
  * inside the locale on its own, so links are written without any prefix.
+ * The trailing slash makes the home link render as `/es/` (the URL its page
+ * is served at) instead of `/es`; React Router supports it explicitly.
  */
 export function basenameFor(locale: Locale): string | undefined {
-  return locale === DEFAULT_LOCALE ? undefined : `/${locale}`
+  return locale === DEFAULT_LOCALE ? undefined : `/${locale}/`
 }
 
 const INTL_LOCALES: Record<Locale, string> = {

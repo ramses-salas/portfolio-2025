@@ -83,7 +83,7 @@ export function Devblog() {
           return (
             <Link
               key={slug}
-              to={`/devblog/${slug}`}
+              to={`/devblog/${slug}/`}
               data-cursor-text="READ"
               onMouseEnter={handleScrambleHover}
               className={`${ROW_CLASS} transition-[padding] duration-300 hover:pl-2`}

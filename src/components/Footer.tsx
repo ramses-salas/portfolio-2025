@@ -11,8 +11,8 @@ interface FooterLink {
 
 const NAV_LINKS: FooterLink[] = [
   { label: 'Home', href: '/', cursorText: 'HOME' },
-  { label: 'About', href: '/about', cursorText: 'ABOUT' },
-  { label: 'Events', href: '/events', cursorText: 'EVENTS' },
+  { label: 'About', href: '/about/', cursorText: 'ABOUT' },
+  { label: 'Events', href: '/events/', cursorText: 'EVENTS' },
   {
     label: 'Installations',
     href: '/#installations',

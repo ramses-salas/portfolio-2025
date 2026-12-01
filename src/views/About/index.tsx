@@ -57,7 +57,7 @@ export function About() {
         <Research />
       </div>
       <div className="mt-4 mb-16 flex items-end justify-end text-right">
-        <Link to="/events">
+        <Link to="/events/">
           <div className="font-syne text-stroke-gray-100 text-stroke-1 mb-1 text-5xl text-transparent">
             {t('about.eventsHeading')}
           </div>

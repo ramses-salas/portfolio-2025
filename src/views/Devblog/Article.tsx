@@ -56,20 +56,20 @@ export function Article() {
   const locale = useLocale()
   const { scrollTo } = useScrollbar()
   const mdx = slug ? getArticleContent(slug, locale) : undefined
-  useDocumentHead(mdx?.frontmatter.seo)
+  useDocumentHead(mdx && { ...mdx.frontmatter.seo, contentLocale: mdx.locale })
 
   useLayoutEffect(() => {
     ;(scrollTo as ScrollToTop)(0, { immediate: true })
   }, [scrollTo])
 
-  if (!mdx) return <Navigate to="/devblog" replace />
+  if (!mdx) return <Navigate to="/devblog/" replace />
 
   const { Content, frontmatter } = mdx
 
   return (
     <article className="mb-20 flex min-h-screen w-full flex-col">
       <Link
-        to="/devblog"
+        to="/devblog/"
         data-cursor-text="BACK"
         className="font-pp-neue-montreal mt-20 mb-10 text-xs tracking-wide text-gray-600 uppercase transition-colors duration-300 hover:text-white"
       >
