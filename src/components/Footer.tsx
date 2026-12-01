@@ -35,7 +35,7 @@ const CONTACT_LINKS: FooterLink[] = [
   },
   {
     label: 'Github',
-    href: 'https://github.com/ramjsm',
+    href: 'https://github.com/ramses-salas',
     cursorText: 'OPEN',
     external: true,
   },

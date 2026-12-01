@@ -24,7 +24,7 @@ This project is developed with a local first AI assisted workflow.
 
 ```bash
 # Clone the repository
-git clone git@github.com:ramjsm/portfolio-2025.git
+git clone git@github.com:ramses-salas/portfolio-2025.git
 cd portfolio-2025
 
 # Install dependencies

@@ -108,21 +108,61 @@
         "@graph": [
           {
             "@type": "Person",
+            "@id": "https://ramsessalas.com/#person",
             "name": "Ramses Salas",
             "jobTitle": "Creative Technologist",
             "url": "https://ramsessalas.com/",
+            "image": "https://ramsessalas.com/Ramses%20Salas%20Creative%20Technologist.webp",
+            "email": "mailto:hello@ramsessalas.com",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Berlin",
+              "addressCountry": "DE"
+            },
             "sameAs": [
-              "https://instagram.com/ramsessalas_",
-              "https://github.com/ramjsm",
-              "https://linkedin.com/in/ramsessalas"
+              "https://www.instagram.com/ramsessalas_",
+              "https://github.com/ramses-salas",
+              "https://www.linkedin.com/in/ramsessalas/",
+              "https://www.behance.net/ramsessalas"
+            ],
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "Universidad Carlos III de Madrid",
+              "url": "https://www.uc3m.es/"
+            },
+            "memberOf": {
+              "@type": "OrganizationRole",
+              "roleName": "Member of the Group of Natural Computing, AI Department",
+              "startDate": "2015",
+              "endDate": "2017",
+              "memberOf": {
+                "@type": "CollegeOrUniversity",
+                "name": "Universidad Politécnica de Madrid",
+                "url": "https://www.upm.es/"
+              }
+            },
+            "knowsAbout": [
+              "Creative technology",
+              "Creative coding",
+              "Interactive installations",
+              "Generative systems",
+              "Projection mapping",
+              "WebGL",
+              "Three.js",
+              "TouchDesigner",
+              "Blender",
+              "Genetic algorithms"
             ],
             "description": "I collaborate with artists and creative teams to shape digital experiences that combine creativity and technology. Using interactive and generative systems, I explore and experiment with different ways of expressing ideas and crafting experiences."
           },
           {
             "@type": "WebSite",
+            "@id": "https://ramsessalas.com/#website",
             "url": "https://ramsessalas.com/",
             "name": "Ramses Salas Portfolio",
-            "description": "Technology as a medium for creative expression and experimentation"
+            "description": "Technology as a medium for creative expression and experimentation",
+            "author": { "@id": "https://ramsessalas.com/#person" },
+            "publisher": { "@id": "https://ramsessalas.com/#person" }
           }
         ]
       }
