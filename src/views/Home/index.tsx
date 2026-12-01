@@ -48,21 +48,25 @@ export function Home() {
           </Link>
         </div>
       </div>
-      {hasUpcomingEvents && <UpcomingEvents />}
-      <div className="font-pp-neue-montreal -mt-28 flex w-full justify-center lg:-mt-40">
-        <div className="flex w-[930px] justify-end">
-          <Link
-            to="/events"
-            data-cursor-text="EVENTS"
-            onMouseEnter={handleScrambleHover}
-            className="text-l tracking-[0.2em] text-gray-500 uppercase transition-colors duration-300 hover:text-white"
-          >
-            <span data-scramble={t('home.allEvents')}>
-              {t('home.allEvents')}
-            </span>
-          </Link>
-        </div>
-      </div>
+      {hasUpcomingEvents && (
+        <>
+          <UpcomingEvents />
+          <div className="font-pp-neue-montreal -mt-28 flex w-full justify-center lg:-mt-40">
+            <div className="flex w-[930px] justify-end">
+              <Link
+                to="/events"
+                data-cursor-text="EVENTS"
+                onMouseEnter={handleScrambleHover}
+                className="text-l tracking-[0.2em] text-gray-500 uppercase transition-colors duration-300 hover:text-white"
+              >
+                <span data-scramble={t('home.allEvents')}>
+                  {t('home.allEvents')}
+                </span>
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }
