@@ -1,7 +1,12 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useRef } from 'react'
-import { formatEventDate, getEventDates, type Event } from '../config/events'
+import {
+  formatEventAddress,
+  formatEventDate,
+  getEventDates,
+  type Event,
+} from '../config/events'
 import { intlLocale } from '../i18n/locales'
 import { useLocale } from '../i18n/useLocale'
 
@@ -53,8 +58,10 @@ export function EventsSection({
   const alignClass =
     headingAlign === 'right' ? 'right-0 text-right' : 'left-0 text-left'
 
+  // The four-column table starts at `xl`, not `lg`: below 1280px the site's
+  // root font is 30px (App.css), and long titles don't fit the columns.
   const rowClassName =
-    'group relative flex flex-col gap-2 py-6 transition-colors duration-500 ease-out hover:text-white lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-6 lg:py-8 lg:text-[#909090]'
+    'group relative flex flex-col gap-2 py-6 transition-colors duration-500 ease-out hover:text-white lg:text-[#909090] xl:col-span-full xl:grid xl:grid-cols-subgrid xl:items-center xl:gap-6 xl:py-8'
 
   return (
     <div
@@ -87,7 +94,7 @@ export function EventsSection({
 
       <ul
         id={`${id}-list`}
-        className="flex w-full flex-col lg:grid lg:grid-cols-[minmax(0,0.5fr)_minmax(0,2fr)_minmax(0,1fr)_auto]"
+        className="flex w-full flex-col xl:grid xl:grid-cols-[minmax(0,0.5fr)_minmax(0,2fr)_minmax(0,1fr)_auto]"
       >
         {events.map((event) => {
           const rowContent = (
@@ -98,15 +105,23 @@ export function EventsSection({
               />
 
               <div className="flex flex-col transition-transform duration-500 ease-out group-hover:translate-x-1">
-                {getEventDates(event.date).map((d) => (
-                  <time
-                    key={d}
-                    dateTime={d}
-                    className="font-pp-neue-montreal text-sm uppercase lg:text-base"
-                  >
-                    {formatEventDate(d, intlLocale(locale))}
-                  </time>
-                ))}
+                {/* Stacked dates. A continuous run (`range`) shows only its
+                    start and end, the start marked with a trailing dash. */}
+                {getEventDates(event.date)
+                  .filter(
+                    (_, index, dates) =>
+                      !event.range || index === 0 || index === dates.length - 1
+                  )
+                  .map((d, index, shown) => (
+                    <time
+                      key={d}
+                      dateTime={d}
+                      className="font-pp-neue-montreal text-sm uppercase lg:text-base"
+                    >
+                      {formatEventDate(d, intlLocale(locale))}
+                      {event.range && index < shown.length - 1 && ' –'}
+                    </time>
+                  ))}
                 {event.time && (
                   <span className="font-pp-neue-montreal text-xs uppercase opacity-70 lg:text-sm">
                     {event.time}
@@ -114,19 +129,27 @@ export function EventsSection({
                 )}
               </div>
 
-              <h3 className="font-syne text-lg leading-tight lg:text-2xl">
+              <h3 className="font-syne text-lg leading-tight break-words lg:text-2xl">
                 <span className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-2">
                   {event.title}
                 </span>
               </h3>
 
-              <span className="font-pp-neue-montreal text-sm uppercase transition-transform duration-500 ease-out group-hover:translate-x-1 lg:text-base">
-                {event.venue ?? ''}
-              </span>
+              <div className="flex flex-col transition-transform duration-500 ease-out group-hover:translate-x-1">
+                <span className="font-pp-neue-montreal text-sm uppercase lg:text-base">
+                  {event.venue ?? ''}
+                </span>
+                {/* Same style as the time under the date. */}
+                {event.streetAddress && (
+                  <span className="font-pp-neue-montreal text-xs uppercase opacity-70 lg:text-sm">
+                    {formatEventAddress(event)}
+                  </span>
+                )}
+              </div>
 
               <span
                 aria-hidden
-                className="font-syne hidden text-lg leading-tight lg:inline-flex lg:items-center lg:justify-end lg:text-2xl"
+                className="font-syne hidden text-lg leading-tight lg:text-2xl xl:inline-flex xl:items-center xl:justify-end"
               >
                 {event.link && (
                   <span className="inline-block -translate-x-3 opacity-0 transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:opacity-100">
@@ -140,7 +163,7 @@ export function EventsSection({
           return (
             <li
               key={event.slug}
-              className="border-texture-top event-row lg:col-span-full lg:grid lg:grid-cols-subgrid"
+              className="border-texture-top event-row xl:col-span-full xl:grid xl:grid-cols-subgrid"
             >
               {event.link ? (
                 <a

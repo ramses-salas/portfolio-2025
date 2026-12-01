@@ -21,12 +21,15 @@ Effort: **S** < 1 h · **M** a few hours · **L** a day or more
 - [ ] **S** Add ORCID (free, fits the published papers) and, if you have one, Wikidata to `sameAs` too
 - [ ] **S** GitHub profile: name "Ramses Salas", bio, website `https://ramsessalas.com`, a profile README, pin the portfolio and creative-coding repos
 - [ ] **S** Same one-line bio and a link to the site on Instagram, LinkedIn and Behance
-- [ ] **S** Event copy cleanup in `src/config/events.ts`: consistent dashes ("19:00 - 21:00" vs "–", "Hotel Continental —" vs "-"), sentence case for "El mundo que imaginamos", check the overnight ranges for Synthara and Acid Reflux
+- [x] **S** Event copy cleanup in `src/config/events.ts`: "Work — Context" titles, venues as places with "·" for two-part names, consistent dashes, Synthara as a date range
+- [x] **M** Events page at 1024px wide: long title words spilled into the venue column. The four-column table now starts at 1280px, where the site's type scale shrinks
 
 ## 3. Before the next announced event
 
-- [ ] **M** Add optional `image`, street `address` and short `description` fields to events and output them in `src/seo/eventsJsonLd.ts`. Google needs them before it shows an event result
-- [ ] **S** Fill them in for the upcoming event
+- [x] **M** Street address per event (`streetAddress`, `postalCode` in `src/config/events.ts`, output in the JSON-LD): 16 of 17 events, Acid Reflux was a secret location
+- [ ] **M** Add optional `image` and short `description` fields to events and output them in `src/seo/eventsJsonLd.ts`. Google wants both before it shows an event result
+- [ ] **S** Fill in image, description and address for the next upcoming event
+- [x] **S** Show the street address under the venue on the events page, so the structured data matches what the page shows
 - [ ] **S** Redeploy after the event ends (the home page's "upcoming" markup is decided at build time), or set up a scheduled Netlify build hook to rebuild weekly
 
 ## 4. Content
@@ -43,6 +46,8 @@ Effort: **S** < 1 h · **M** a few hours · **L** a day or more
 - [ ] **S** Optional: register the old `ramjsm` GitHub name with a second account so old links can't be taken over
 
 ## 6. Technical
+
+- [ ] **L** Restore `<meta name="viewport" content="width=device-width, initial-scale=1">` in `index.html` (removed in commit 7dce581). Without it phones render the site as a ~980px page zoomed out, which Google's mobile checks and Lighthouse flag. The mobile design is tuned to that (30px root font below 1280px in `src/App.css`), so the tag needs a retuned mobile type scale at the same time
 
 - [ ] **M** Measure Core Web Vitals with [PageSpeed Insights](https://pagespeed.web.dev) on home and a project page (mobile)
 - [ ] **L** Speed up first content: the preloader waits for WebGL assets before showing the page. Consider showing content first and loading the effects after

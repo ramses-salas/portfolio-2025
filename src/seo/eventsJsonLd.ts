@@ -4,8 +4,9 @@
  * functions: no browser globals, so it runs at build time.
  *
  * - A single date becomes one Event. Several dates become one Event spanning
- *   the first to the last date, with each date as a `subEvent`; that reads
- *   correctly whether the dates are one run or separate showings.
+ *   the first to the last date, with each date as a `subEvent` (separate
+ *   showings). With `range: true` the dates are one continuous run: just a
+ *   start and an end, no subEvents.
  * - Times are local to the event's country and get that zone's UTC offset
  *   for the date (daylight saving included). A range that ends at or before
  *   its start ("18:00 – 02:00") ends on the next day.
@@ -105,6 +106,8 @@ function place(event: Event): JsonLd | undefined {
     name: name ?? city,
     address: {
       '@type': 'PostalAddress',
+      ...(event.streetAddress && { streetAddress: event.streetAddress }),
+      ...(event.postalCode && { postalCode: event.postalCode }),
       ...(city && { addressLocality: city }),
       ...(country && { addressCountry: country }),
     },
@@ -142,8 +145,10 @@ export function eventJsonLd(event: Event): JsonLd {
     workFeatured: event.project
       ? { '@id': projectWorkId(event.project) }
       : undefined,
+    // Separate showings get one subEvent each; a continuous run (`range`)
+    // is just its start and end.
     subEvent:
-      occurrences.length > 1
+      occurrences.length > 1 && !event.range
         ? occurrences.map((times) => withoutUndefined({ ...common, ...times }))
         : undefined,
   })
