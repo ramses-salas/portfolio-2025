@@ -18,7 +18,8 @@ Effort: **S** < 1 h · **M** a few hours · **L** a day or more
 
 - [ ] **S** Per-page `og:image`: project pages still share the logo as preview image. Use the project thumbnail (in `scripts/prerender-head.js`), so links shared on social media and chats show the work
 - [x] **S** Add the Vimeo profile to `sameAs` in `index.html`
-- [ ] **S** Add ORCID (free, fits the published papers) and, if you have one, Wikidata to `sameAs` too
+- [x] **S** Add ORCID to `sameAs` (https://orcid.org/0009-0002-8472-5641)
+- [ ] **S** Add Wikidata to `sameAs` if an entry about you ever exists (it should be created by someone else, based on independent coverage)
 - [ ] **S** GitHub profile: name "Ramses Salas", bio, website `https://ramsessalas.com`, a profile README, pin the portfolio and creative-coding repos
 - [ ] **S** Same one-line bio and a link to the site on Instagram, LinkedIn and Behance
 - [x] **S** Event copy cleanup in `src/config/events.ts`: "Work — Context" titles, venues as places with "·" for two-part names, consistent dashes, Synthara as a date range
