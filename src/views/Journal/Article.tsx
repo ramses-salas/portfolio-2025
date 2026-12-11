@@ -62,18 +62,18 @@ export function Article() {
     ;(scrollTo as ScrollToTop)(0, { immediate: true })
   }, [scrollTo])
 
-  if (!mdx) return <Navigate to="/devblog/" replace />
+  if (!mdx) return <Navigate to="/journal/" replace />
 
   const { Content, frontmatter } = mdx
 
   return (
     <article className="mb-20 flex min-h-screen w-full flex-col">
       <Link
-        to="/devblog/"
+        to="/journal/"
         data-cursor-text="BACK"
         className="font-pp-neue-montreal mt-20 mb-10 text-xs tracking-wide text-gray-600 uppercase transition-colors duration-300 hover:text-white"
       >
-        {t('devblog.back')}
+        {t('journal.backLink')}
       </Link>
       <header className="mb-10 flex flex-col gap-3">
         <span className="font-pp-neue-montreal text-xs tracking-wide text-gray-600 uppercase">

@@ -76,7 +76,7 @@ function NavigationComponent({ isVisible, onClose }: NavigationProps) {
     { to: '/about/', key: 'about', cursor: 'ABOUT' },
     { to: '/archive/', key: 'projects', cursor: 'PROJECTS' },
     { to: '/events/', key: 'events', cursor: 'EVENTS' },
-    { to: '/devblog/', key: 'devblog', cursor: 'DEVBLOG' },
+    { to: '/journal/', key: 'journal', cursor: 'JOURNAL' },
   ]
 
   // No `document` when the page is prerendered at build time. The menu is

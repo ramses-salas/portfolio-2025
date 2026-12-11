@@ -33,10 +33,12 @@ export interface ArticleFrontmatter {
   summary: string
   /** `soon` articles are listed but not linked until they are `published`. */
   status: ArticleStatus
+  /** Image shown when the entry is hovered in the list. */
+  thumbnail?: string
   seo: SeoFrontmatter
 }
 
-export type PageName = 'home' | 'about' | 'archive' | 'events' | 'devblog'
+export type PageName = 'home' | 'about' | 'archive' | 'events' | 'journal'
 
 interface MdxModule<Frontmatter> {
   default: ComponentType<MDXProps>

@@ -20,8 +20,10 @@ Effort: **S** < 1 h · **M** a few hours · **L** a day or more
 - [x] **S** Add the Vimeo profile to `sameAs` in `index.html`
 - [x] **S** Add ORCID to `sameAs` (https://orcid.org/0009-0002-8472-5641)
 - [ ] **S** Add Wikidata to `sameAs` if an entry about you ever exists (it should be created by someone else, based on independent coverage)
-- [ ] **S** GitHub profile: name "Ramses Salas", bio, website `https://ramsessalas.com`, a profile README, pin the portfolio and creative-coding repos
-- [ ] **S** Same one-line bio and a link to the site on Instagram, LinkedIn and Behance
+- [x] **S** GitHub profile: name "Ramses Salas", bio, website link to the site
+- [ ] **S** GitHub profile README (a repo named `ramses-salas` with a short intro and a link to the site), and pin the portfolio and creative-coding repos
+- [x] **S** Instagram, LinkedIn and Behance link to the site; Instagram name in plain text ("Ramses Salas")
+- [x] **S** ORCID published name "Ramses Salas", full-name variants under "Also known as"
 - [x] **S** Event copy cleanup in `src/config/events.ts`: "Work — Context" titles, venues as places with "·" for two-part names, consistent dashes, Synthara as a date range
 - [x] **M** Events page at 1024px wide: long title words spilled into the venue column. The four-column table now starts at 1280px, where the site's type scale shrinks
 
@@ -36,9 +38,9 @@ Effort: **S** < 1 h · **M** a few hours · **L** a day or more
 ## 4. Content
 
 - [ ] **M** Real alt text for gallery images: add `alt="…"` to `<Image>` in the project MDX files, starting with the projects you most want found
-- [ ] **M** Spanish version of the devblog article (`content/articles/<slug>/es.mdx`). Until then the Spanish URL shows the English text with an English canonical
-- [ ] **M** A short intro paragraph on Archive and Devblog (around 100 words each today)
-- [ ] **L** Keep publishing devblog articles. New, linked content is what brings recurring visits from search
+- [ ] **M** Spanish version of the journal article (`content/articles/<slug>/es.mdx`). Until then the Spanish URL shows the English text with an English canonical
+- [ ] **M** A short intro paragraph on Archive and Journal (around 100 words each today)
+- [ ] **L** Keep publishing journal articles. New, linked content is what brings recurring visits from search
 
 ## 5. Links from other sites (biggest ranking factor left)
 
@@ -54,7 +56,7 @@ Effort: **S** < 1 h · **M** a few hours · **L** a day or more
 - [ ] **L** Speed up first content: the preloader waits for WebGL assets before showing the page. Consider showing content first and loading the effects after
 - [ ] **M** Split the main JavaScript bundle (Vite warns about large chunks): load Three.js / R3F parts lazily
 - [ ] **M** Real 404 page: unknown URLs currently return the home page with status 200 (Netlify SPA fallback), which Google treats as soft 404s
-- [ ] **S** `BlogPosting` JSON-LD for devblog articles (author, date, headline)
+- [ ] **S** `BlogPosting` JSON-LD for journal articles (author, date, headline)
 
 ## 7. Optional structured data (low priority)
 

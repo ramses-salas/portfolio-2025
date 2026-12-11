@@ -38,7 +38,7 @@ const PAGES = [
   { route: '/about', page: 'about' },
   { route: '/archive', page: 'archive' },
   { route: '/events', page: 'events' },
-  { route: '/devblog', page: 'devblog' },
+  { route: '/journal', page: 'journal' },
 ]
 
 const escapeHtml = (value) =>
@@ -95,7 +95,7 @@ async function collectRoutes() {
   for (const dirent of await fs.readdir(articlesDir, { withFileTypes: true })) {
     if (!dirent.isDirectory()) continue
     entries.push({
-      route: `/devblog/${dirent.name}`,
+      route: `/journal/${dirent.name}`,
       directory: path.join(articlesDir, dirent.name),
     })
   }

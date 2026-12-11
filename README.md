@@ -84,8 +84,9 @@ My copy lives in `content/`, outside `src/`:
 
 - `content/projects/<slug>/{en,es}.mdx` - one document per project and locale
 - `content/pages/{home,about}/{en,es}.mdx` - page metadata plus the Home services paragraph and the About intro and Bio paragraphs, split into regions with `<Section name="...">`
-- `content/articles/<slug>/{en,es}.mdx` - one devblog article per locale (see below)
-- `content/pages/{archive,events,devblog}/{en,es}.mdx` - frontmatter only
+- `content/articles/<slug>/{en,es}.mdx` - one journal article per locale (see below)
+- `content/pages/{archive,events}/{en,es}.mdx` - frontmatter only
+- `content/pages/journal/{en,es}.mdx` - frontmatter plus the Journal intro (currently not shown)
 - `src/i18n/resources/{en,es}.json` - shared UI labels, such as the info column headers
 
 Each document starts with frontmatter (`title`, `info`, `seo.title`, `seo.description`) followed by MDX. A project document has three regions that the page template places in different spots:
@@ -120,9 +121,11 @@ Text that isn't page copy (menu, footer, section headings, buttons, `total N ent
 
 In a project's `info` frontmatter, `header` is a key (`team`, `tools`, `type`, `links`, `client`, `tech`), not display text. The text shown comes from `src/i18n/resources/<locale>.json` under `info`, so renaming a label for every project is a one-line change in that file. A header with no entry there is shown as written, which works for a one-off label.
 
-### Devblog articles
+### Journal articles
 
-`/devblog` lists every folder in `content/articles/`, newest first, and `/devblog/<slug>` renders the article. Each document has this frontmatter, followed by plain MDX prose:
+`/journal` lists every folder in `content/articles/`, newest first, and `/journal/<slug>` renders the article.
+
+An article can be as short as a couple of sentences with an `<Image>` or `<Video>`. Each document has this frontmatter, followed by plain MDX prose:
 
 ```mdx
 ---
@@ -130,8 +133,9 @@ title: My article
 date: '2026-11-15'
 summary: One or two sentences shown in the list.
 status: soon # `soon` is listed but not linked; `published` links to the article
+thumbnail: /journal/my-article.webp # optional: image shown on hover in the list
 seo:
-  title: My article | Devblog | Ramses Salas
+  title: My article | Journal | Ramses Salas
   description: Meta description.
 ---
 ```

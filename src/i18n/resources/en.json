@@ -16,7 +16,7 @@
     "about": "about",
     "projects": "projects",
     "events": "events",
-    "devblog": "devblog"
+    "journal": "journal"
   },
   "footer": {
     "contact": "Contact",
@@ -39,8 +39,8 @@
     "title": "CREATIONS"
   },
   "web": {
-    "front": "WEB",
-    "back": "SITES"
+    "front": "DIGITAL",
+    "back": "SPACES"
   },
   "events": {
     "front": "EVENTS",
@@ -58,10 +58,13 @@
   "archive": {
     "total": "total {{n}} projects"
   },
-  "devblog": {
-    "total": "total {{n}} articles",
+  "journal": {
+    "total_one": "total {{count}} entry",
+    "total_other": "total {{count}} entries",
     "soon": "coming soon",
-    "back": "← devblog"
+    "front": "JOURNAL &",
+    "back": "EXPERIMENTS",
+    "backLink": "← journal"
   },
   "about": {
     "portraitAlt": "Portrait of Ramses Salas",

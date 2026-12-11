@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/hooks/useHoverPreview.tsx"
+        ],
+        "createdAt": "2026-12-10T23:41:08.861Z",
+        "reason": "Claude: false positive, the img sits in an opacity-0 wrapper and showPreview() sets src before it becomes visible"
+      }
+    ]
+  }
+}

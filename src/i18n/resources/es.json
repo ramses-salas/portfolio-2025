@@ -16,7 +16,7 @@
     "about": "sobre-mí",
     "projects": "proyectos",
     "events": "eventos",
-    "devblog": "devblog"
+    "journal": "bitácora"
   },
   "footer": {
     "contact": "Contacto",
@@ -39,8 +39,8 @@
     "title": "CREACIONES"
   },
   "web": {
-    "front": "WEB",
-    "back": "SITIOS"
+    "front": "ESPACIOS",
+    "back": "DIGITALES"
   },
   "events": {
     "front": "EVENTOS",
@@ -58,10 +58,13 @@
   "archive": {
     "total": "total {{n}} proyectos"
   },
-  "devblog": {
-    "total": "total {{n}} artículos",
+  "journal": {
+    "total_one": "total {{count}} entrada",
+    "total_other": "total {{count}} entradas",
     "soon": "próximamente",
-    "back": "← devblog"
+    "front": "BITÁCORA &",
+    "back": "EXPERIMENTOS",
+    "backLink": "← bitácora"
   },
   "about": {
     "portraitAlt": "Retrato de Ramses Salas",

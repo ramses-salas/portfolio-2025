@@ -1,16 +1,11 @@
-import { useLayoutEffect, useRef } from 'react'
-import type { MouseEvent } from 'react'
+import { useLayoutEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import {
-  getProjectsSortedByDate,
-  getProjectInfo,
-  type Project,
-} from '../../config/projects'
+import { getFilteredProjects, getProjectInfo } from '../../config/projects'
 import { handleScrambleHover } from '../../utils/scrambleText'
-import { useIsMobile } from '../../hooks/useIsMobile'
+import { useHoverPreview } from '../../hooks/useHoverPreview'
 import { formatFlexibleDateYear } from '../../utils/date'
 import { getPageContent } from '../../content/loader'
 import { useLocale } from '../../i18n/useLocale'
@@ -22,11 +17,8 @@ export function Archive() {
   const locale = useLocale()
   const seo = getPageContent('archive', locale)?.frontmatter.seo
   useDocumentHead(seo)
-  const isMobile = useIsMobile()
-  const previewRef = useRef<HTMLDivElement>(null)
-  const previewImgRef = useRef<HTMLImageElement>(null)
-  const { contextSafe } = useGSAP()
-  const projects = getProjectsSortedByDate()
+  const { preview, showPreview, hidePreview, trackPreview } = useHoverPreview()
+  const projects = getFilteredProjects('all')
   const { scrollTo } = useScrollbar()
 
   useLayoutEffect(() => {
@@ -34,45 +26,11 @@ export function Archive() {
   }, [scrollTo])
 
   useGSAP(() => {
-    if (!previewRef.current) return
-    gsap.set(previewRef.current, { xPercent: -50, yPercent: -50 })
-
     gsap.from('.archive-row', {
       autoAlpha: 0,
       y: 10,
       stagger: 0.03,
       scrollTrigger: { trigger: '.archive-list' },
-    })
-  })
-
-  const showPreview = contextSafe((project: Project) => {
-    if (isMobile || !previewRef.current || !previewImgRef.current) return
-    previewImgRef.current.src = project.thumbnail.src
-    gsap.to(previewRef.current, {
-      autoAlpha: 1,
-      scale: 1,
-      duration: 0.35,
-      ease: 'power3.out',
-    })
-  })
-
-  const hidePreview = contextSafe(() => {
-    if (isMobile || !previewRef.current) return
-    gsap.to(previewRef.current, {
-      autoAlpha: 0,
-      scale: 0.92,
-      duration: 0.25,
-      ease: 'power3.out',
-    })
-  })
-
-  const trackPreview = contextSafe((e: MouseEvent) => {
-    if (isMobile || !previewRef.current) return
-    gsap.to(previewRef.current, {
-      x: e.clientX,
-      y: e.clientY,
-      duration: 0.5,
-      ease: 'power3.out',
     })
   })
 
@@ -101,7 +59,7 @@ export function Archive() {
               data-cursor-text="EXPLORE"
               onMouseEnter={(e) => {
                 handleScrambleHover(e)
-                showPreview(project)
+                showPreview(project.thumbnail.src)
               }}
               onMouseLeave={hidePreview}
               className="archive-row group flex items-center gap-4 border-t border-white/10 py-3 transition-[padding] duration-300 hover:pl-2"
@@ -122,20 +80,7 @@ export function Archive() {
         })}
       </div>
 
-      {!isMobile && (
-        <div
-          ref={previewRef}
-          className="pointer-events-none fixed top-0 left-0 z-[9998] aspect-video w-64 overflow-hidden opacity-0"
-        >
-          <img
-            ref={previewImgRef}
-            // Swapped to the hovered project's thumbnail by showPreview().
-            src={projects[0]?.thumbnail.src}
-            alt=""
-            className="h-full w-full object-cover"
-          />
-        </div>
-      )}
+      {preview}
     </div>
   )
 }
