@@ -278,6 +278,15 @@ export const getPastEvents = (now: Date = new Date()): Event[] => {
     .sort((a, b) => latestTimestamp(b.date) - latestTimestamp(a.date))
 }
 
+/**
+ * The events shown on the home page: upcoming ones first (soonest first),
+ * then the most recent past ones, up to `count` in total.
+ */
+export const getLatestEvents = (
+  count: number = 3,
+  now: Date = new Date()
+): Event[] => [...getUpcomingEvents(now), ...getPastEvents(now)].slice(0, count)
+
 export const formatEventDate = formatFlexibleDate
 
 /**

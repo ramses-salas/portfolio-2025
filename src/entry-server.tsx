@@ -15,7 +15,11 @@ import { AppPreloader } from './components/AppPreloader'
 import { IntroProvider } from './contexts/IntroContext'
 import { LocaleProvider } from './i18n/LocaleContext'
 import { basenameFor, localizePath, type Locale } from './i18n/locales'
-import { getPastEvents, getUpcomingEvents } from './config/events'
+import {
+  getLatestEvents,
+  getPastEvents,
+  getUpcomingEvents,
+} from './config/events'
 import { eventJsonLd } from './seo/eventsJsonLd'
 import { projectPageJsonLd } from './seo/projectJsonLd'
 
@@ -44,9 +48,9 @@ export function render(route: string, locale: Locale): string {
 /**
  * Page-specific JSON-LD nodes for `route`, beyond the site-wide Person and
  * WebSite graph in `index.html`. Each page only describes what it shows:
- * the events page lists every event, the home page only upcoming ones, a
+ * the events page lists every event, the home page only the latest ones, a
  * project page its work and the events it was shown at.
- * "Upcoming" is decided at build time, so a deploy refreshes it.
+ * Which events are latest is decided at build time, so a deploy refreshes it.
  */
 export function structuredData(
   route: string,
@@ -58,7 +62,7 @@ export function structuredData(
     case '/events':
       return [...getUpcomingEvents(), ...getPastEvents()].map(eventJsonLd)
     case '/':
-      return getUpcomingEvents().map(eventJsonLd)
+      return getLatestEvents().map(eventJsonLd)
     default:
       return []
   }
