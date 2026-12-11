@@ -116,14 +116,14 @@ export function EventsSection({
                     <time
                       key={d}
                       dateTime={d}
-                      className="font-pp-neue-montreal text-sm uppercase lg:text-base"
+                      className="font-pp-neue-montreal text-xs uppercase"
                     >
                       {formatEventDate(d, intlLocale(locale))}
                       {event.range && index < shown.length - 1 && ' –'}
                     </time>
                   ))}
                 {event.time && (
-                  <span className="font-pp-neue-montreal text-xs uppercase opacity-70 lg:text-sm">
+                  <span className="font-pp-neue-montreal text-xs uppercase opacity-70">
                     {event.time}
                   </span>
                 )}
@@ -136,12 +136,12 @@ export function EventsSection({
               </h3>
 
               <div className="flex flex-col transition-transform duration-500 ease-out group-hover:translate-x-1">
-                <span className="font-pp-neue-montreal text-sm uppercase lg:text-base">
+                <span className="font-pp-neue-montreal text-xs uppercase">
                   {event.venue ?? ''}
                 </span>
                 {/* Same style as the time under the date. */}
                 {event.streetAddress && (
-                  <span className="font-pp-neue-montreal text-xs uppercase opacity-70 lg:text-sm">
+                  <span className="font-pp-neue-montreal text-xs uppercase opacity-70">
                     {formatEventAddress(event)}
                   </span>
                 )}
