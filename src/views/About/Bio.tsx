@@ -1,12 +1,11 @@
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { ArrowLink } from '../../components/ArrowLink'
 import { getPageContent } from '../../content/loader'
 import { MdxSection } from '../../content/MdxSection'
 import { useLocale } from '../../i18n/useLocale'
-import { handleScrambleHover } from '../../utils/scrambleText'
 
 interface BioBlock {
   /** Names the rail label (`about.bio.<key>`) and the MDX section. */
@@ -61,16 +60,11 @@ export function Bio() {
               <MdxSection Content={about.Content} section={block.key} />
             )}
             {block.cta && (
-              <Link
+              <ArrowLink
                 to={block.cta.to}
-                data-cursor-text="ARCHIVE"
-                onMouseEnter={handleScrambleHover}
-                className="font-pp-neue-montreal text-xs tracking-wide text-gray-500 uppercase transition-colors duration-300 hover:text-white"
-              >
-                <span data-scramble={t('about.bio.viewProjects')}>
-                  {t('about.bio.viewProjects')}
-                </span>
-              </Link>
+                label={t('about.bio.viewProjects')}
+                cursorText="ARCHIVE"
+              />
             )}
           </div>
         </div>

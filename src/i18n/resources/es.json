@@ -23,9 +23,10 @@
     "rights": "Todos los derechos reservados"
   },
   "home": {
-    "allProjects": "Todos los proyectos →",
-    "allEvents": "Todos los eventos →",
-    "allArticles": "Todas las entradas →"
+    "about": "Sobre mí",
+    "allProjects": "Todos los proyectos",
+    "allEvents": "Todos los eventos",
+    "allArticles": "Todas las entradas"
   },
   "landing": {
     "line1": "tecnología",
@@ -78,7 +79,7 @@
     "bio": {
       "exploration": "exploración",
       "background": "trayectoria",
-      "viewProjects": "Ver todos los proyectos →"
+      "viewProjects": "Ver todos los proyectos"
     },
     "sections": {
       "experience": { "label": "experiencia", "title": "Experiencia" },

@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Web } from './Web'
 import { Installations } from './Installations'
 import { Landing } from './Landing'
@@ -6,10 +6,10 @@ import { Services } from './Services'
 import { useScrollbar } from '@14islands/r3f-scroll-rig'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ArrowLink } from '../../components/ArrowLink'
 import { Playground } from './Playground'
 import { LatestArticles } from './LatestArticles'
 import { LatestEvents } from './LatestEvents'
-import { handleScrambleHover } from '../../utils/scrambleText'
 import { getPageContent } from '../../content/loader'
 import { useLocale } from '../../i18n/useLocale'
 import { useDocumentHead } from '../../i18n/useDocumentHead'
@@ -33,48 +33,33 @@ export function Home() {
 
       <Installations />
       <Web />
-      <div className="font-pp-neue-montreal -mt-28 flex w-full justify-center lg:-mt-40">
+      <div className="font-pp-neue-montreal -mt-32 flex w-full justify-center landscape:-mt-48">
         <div className="flex w-[930px] justify-end">
-          <Link
+          <ArrowLink
             to="/archive/"
-            data-cursor-text="ARCHIVE"
-            onMouseEnter={handleScrambleHover}
-            className="text-l tracking-[0.2em] text-gray-500 uppercase transition-colors duration-300 hover:text-white"
-          >
-            <span data-scramble={t('home.allProjects')}>
-              {t('home.allProjects')}
-            </span>
-          </Link>
+            label={t('home.allProjects')}
+            cursorText="ARCHIVE"
+          />
         </div>
       </div>
       <LatestEvents />
-      <div className="font-pp-neue-montreal -mt-28 flex w-full justify-center lg:-mt-40">
+      <div className="font-pp-neue-montreal -mt-32 flex w-full justify-center landscape:-mt-48">
         <div className="flex w-[930px] justify-end">
-          <Link
+          <ArrowLink
             to="/events/"
-            data-cursor-text="EVENTS"
-            onMouseEnter={handleScrambleHover}
-            className="text-l tracking-[0.2em] text-gray-500 uppercase transition-colors duration-300 hover:text-white"
-          >
-            <span data-scramble={t('home.allEvents')}>
-              {t('home.allEvents')}
-            </span>
-          </Link>
+            label={t('home.allEvents')}
+            cursorText="EVENTS"
+          />
         </div>
       </div>
       <LatestArticles />
-      <div className="font-pp-neue-montreal -mt-28 flex w-full justify-center lg:-mt-40">
+      <div className="font-pp-neue-montreal -mt-32 flex w-full justify-center landscape:-mt-48">
         <div className="flex w-[930px] justify-end">
-          <Link
+          <ArrowLink
             to="/journal/"
-            data-cursor-text="JOURNAL"
-            onMouseEnter={handleScrambleHover}
-            className="text-l tracking-[0.2em] text-gray-500 uppercase transition-colors duration-300 hover:text-white"
-          >
-            <span data-scramble={t('home.allArticles')}>
-              {t('home.allArticles')}
-            </span>
-          </Link>
+            label={t('home.allArticles')}
+            cursorText="JOURNAL"
+          />
         </div>
       </div>
     </div>
