@@ -9,9 +9,9 @@ export const radicalTenderness: Project = {
   featured: false,
   date: '2026-02-08',
   thumbnail: {
-    src: '/projects/radical-tenderness/screenshot-0.webp',
-    thresholdWhite: 0.15,
-    thresholdGray: 0.15,
+    src: '/projects/radical-tenderness/screenshot-1.webp',
+    thresholdWhite: 0.2,
+    thresholdGray: 0.2,
     mediaClass: 'brightness-70 contrast-110',
     labelClass: 'lg:top-3 lg:left-5 bottom-1 left-2',
     className: 'border-texture row-start-5 col-span-2',

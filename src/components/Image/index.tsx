@@ -14,6 +14,8 @@ import { MediaAltContext } from './altContext'
 interface ImageProps extends MediaAsset {
   loading?: 'eager' | 'lazy'
   className?: string
+  /** Crop to fill the frame, focused at this x (0 left, 1 right). */
+  cropX?: number
 }
 
 export function Image({
@@ -25,6 +27,7 @@ export function Image({
   loading = 'eager',
   disableDialog = false,
   className = '',
+  cropX,
 }: ImageProps) {
   const el = useRef<HTMLDivElement>(null!)
   const img = useRef<HTMLImageElement>(null)
@@ -58,6 +61,11 @@ export function Image({
           loading={loading}
           src={src}
           alt={altText}
+          style={
+            cropX === undefined
+              ? undefined
+              : { objectPosition: `${cropX * 100}% 50%` }
+          }
         />
       </div>
       {hasSmoothScrollbar && (
@@ -69,6 +77,7 @@ export function Image({
                   imgRef={img}
                   thresholdWhite={thresholdWhite}
                   thresholdGray={thresholdGray}
+                  cropX={cropX}
                   {...props}
                 />
               </Suspense>

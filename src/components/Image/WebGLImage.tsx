@@ -15,10 +15,11 @@ interface WebGLImageProps {
   noise?: number
   color?: string
   enabled?: boolean
+  cropX?: number
   [key: string]: any
 }
 
-export function WebGLImage({ imgRef, ...props }: WebGLImageProps) {
+export function WebGLImage({ imgRef, cropX, ...props }: WebGLImageProps) {
   // Check for preloaded texture first
   const src = imgRef.current?.src
   const preloadedTextures =
@@ -82,10 +83,22 @@ export function WebGLImage({ imgRef, ...props }: WebGLImageProps) {
     return () => window.removeEventListener('mousemove', handleMouseMove)
   }, [materialRef, isActive])
 
+  const frameScale = useMemo(() => new THREE.Vector3(), [])
+
   useFrame(({ clock }) => {
     if (materialRef.current) {
       materialRef.current.uTime = clock.getElapsedTime()
       materialRef.current.uActive = isActive ? 1.0 : 0.0
+
+      // Crop to fill the frame (like object-fit: cover) instead of stretching.
+      const frame = meshRef.current?.getWorldScale(frameScale)
+      if (cropX !== undefined && frame?.y && texture.image) {
+        const ratio =
+          frame.x / frame.y / (texture.image.width / texture.image.height)
+        const x = Math.min(ratio, 1)
+        const y = Math.min(1 / ratio, 1)
+        materialRef.current.uCrop.set(x, y, (1 - x) * cropX, (1 - y) / 2)
+      }
     }
   })
 

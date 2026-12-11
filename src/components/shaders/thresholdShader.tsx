@@ -13,6 +13,8 @@ const ThresholdMaterial = shaderMaterial(
     uNoise: 1.0,
     uColor: new THREE.Color(),
     uEnabled: true,
+    // UV scale (xy) and offset (zw); the default shows the whole image.
+    uCrop: new THREE.Vector4(1, 1, 0, 0),
   },
   // vertex shader
   /*glsl*/ `
@@ -39,6 +41,7 @@ const ThresholdMaterial = shaderMaterial(
     uniform float uTime;
     uniform float uActive;
     uniform vec2 uMouse;
+    uniform vec4 uCrop;
     
     float threshold(float color) {
       if (color > uThresholdWhite) {
@@ -73,7 +76,7 @@ const ThresholdMaterial = shaderMaterial(
 
     void main() {
       vec4 luma = vec4(0.299, 0.587, 0.114, 0);
-      vec2 uv = vUv;
+      vec2 uv = vUv * uCrop.xy + uCrop.zw;
 
       vec2 mouseUV = uMouse / uResolution;
       mouseUV.y = 1.0 - mouseUV.y;

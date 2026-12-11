@@ -54,7 +54,7 @@ export function Installations() {
               </div>
             </div>
             <div className="relative flex-1">
-              <img className="h-full w-full" src="codebar.png" />
+              <img className="h-full w-full" src="/codebar.png" />
               {/* <CodeBar /> */}
             </div>
           </div>

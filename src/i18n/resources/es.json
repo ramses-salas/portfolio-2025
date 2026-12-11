@@ -36,11 +36,11 @@
   },
   "installations": {
     "prefix": "CO-",
-    "title": "CREACIONES"
+    "title": "CREATIONS"
   },
   "web": {
-    "front": "ESPACIOS",
-    "back": "DIGITALES"
+    "front": "ONLINE",
+    "back": "ESPACIOS"
   },
   "events": {
     "front": "EVENTOS",
