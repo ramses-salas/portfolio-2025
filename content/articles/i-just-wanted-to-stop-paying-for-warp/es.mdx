@@ -1,0 +1,324 @@
+---
+title: Un experimento local first de programación con IA
+date: '2026-09-29'
+summary: Configuración de un entorno local de programación con IA usando Ollama, Qwen3 14B, Cline y VS Code, como punto de partida para otros experimentos.
+status: published
+seo:
+  title: Un experimento local first de programación con IA | Bitácora | Ramses Salas
+  description: Configuración de un entorno local de programación con IA usando Ollama, Qwen3 14B, Cline y VS Code, como punto de partida para otros experimentos con modelos locales y agentes de programación.
+---
+
+Llevaba un tiempo pensando en mi uso de las herramientas de programación con IA. No solo en si eran útiles, sino en qué estaba consumiendo realmente al usarlas. ¿Cuánto cómputo implicaban? ¿Dónde ocurría ese cómputo? ¿Y en qué momento le estaba pidiendo trabajo a un sistema simplemente porque era posible pedirlo?
+
+La pregunta se volvió más difícil de ignorar cuando volví a pagar por el servicio.
+
+El pago solo hizo más visible algo que hasta entonces había sido relativamente abstracto para mí. Usaba estos sistemas con regularidad. Leían repositorios, generaban código, buscaban en proyectos, modificaban archivos, ejecutaban comandos y repetían el proceso hasta que algo funcionaba. Yo pensaba en el resultado, pero debajo del resultado había una cantidad considerable de cómputo ocurriendo en mi nombre.
+
+Así que decidí mirar esa relación más de cerca, y se convirtió en un experimento con modelos locales y agentes de programación.
+
+## Hardware
+
+Los experimentos corren en una laptop con Windows 10 y:
+
+```text
+CPU
+12th Gen Intel Core i7 12800H
+
+RAM
+64 GB DDR5 4800
+2 × Micron 32 GB
+
+GPU
+NVIDIA GeForce RTX 3070 Ti Laptop GPU
+8 GB VRAM
+
+Driver de NVIDIA
+596.21
+
+CUDA
+13.2
+```
+
+El primer paso fue averiguar qué podía ejecutar realmente en la máquina que ya uso para desarrollar. Eso también me da un punto de referencia bastante claro.
+
+Esta es la idea básica detrás del enfoque _local first_ que estoy usando:
+
+```text
+Modelo local
+    ↓
+Agente local
+    ↓
+Entorno de desarrollo local
+    ↓
+Criterio humano
+    ↓
+Cómputo externo solo cuando sea necesario
+```
+
+## Construir la primera configuración
+
+La arquitectura inicial era algo así:
+
+```text
+Terminal
+   ↓
+Agente de programación con IA
+   ↓
+Ollama
+   ↓
+Modelo local
+   ↓
+GPU local
+```
+
+Al principio, esto me parecía un solo sistema.
+
+Cuando empecé a probarlo, quedó claro que era mejor pensarlo como varios sistemas conectados entre sí.
+
+Aquí intervienen varios componentes distintos, y una de las primeras cosas que quería entender era de dónde venían realmente las capacidades del sistema.
+
+- **Terminal:** el entorno donde se ejecutan el proyecto y el agente.
+- **Agente de programación con IA:** se sitúa entre el modelo y los recursos con los que este necesita interactuar. Gestiona la interacción con el modelo, pone herramientas a su disposición, ejecuta las llamadas a herramientas y le devuelve los resultados.
+- **Ollama:** el entorno de ejecución local que hace que el modelo esté disponible.
+- **Modelo local:** genera las respuestas, pero no tiene acceso automático a mis archivos ni a mi terminal.
+
+Esta distinción resultó útil cuando empecé a probar distintas combinaciones. En lugar de tratar toda la configuración como un único sistema de IA, empecé a observar las partes por separado y a probar cómo se comportaban juntas.
+
+## Probar distintos modelos locales
+
+Antes de decidirme por un modelo para los experimentos principales, probé varios. No se trataba de encontrar el mejor modelo, sino el que equilibrara el rendimiento con las limitaciones del hardware. Quería hacerme una idea de lo que pasaba al cambiar el modelo, manteniendo lo más posible de la configuración inicial.
+
+### Qwen2.5 Coder 7B
+
+_Qwen2.5 Coder 7B_ fue el primer punto de referencia útil.
+
+Se ejecuta por completo en la GPU de la laptop y es capaz de generar código sencillo. Para tareas pequeñas, era suficiente.
+
+Los problemas aparecieron cuando la tarea se volvía más compleja. Podía producir código plausible y al mismo tiempo cometer errores técnicos concretos, sobre todo cuando la tarea implicaba varias etapas, manipular el repositorio o seguir múltiples restricciones.
+
+Eso me dio pronto una distinción que fue útil para el resto del experimento:
+
+```text
+Capacidad de generar código
+≠
+Autonomía fiable en ingeniería
+```
+
+Que un modelo produzca código que parece válido no significa necesariamente que pueda trabajar de forma fiable en un proyecto real.
+
+### Gemma 4 26B
+
+_Gemma 4 26B_ dio mejores resultados en algunas tareas directas de programación. Era capaz de producir lógica correcta en TypeScript y, en general, daba sugerencias de código concisas.
+
+El comportamiento más interesante apareció cuando lo usé a través del agente de programación. El modelo intentaba una y otra vez usar herramientas que en realidad no estaban disponibles en la sesión. Intentaba una acción, no lograba acceder a lo que esperaba y seguía probando. Esto hacía más difícil evaluar el modelo de forma aislada.
+
+_¿Estaba fallando el modelo? ¿O el entorno le estaba dando el conjunto de herramientas equivocado? Necesitaba otra forma de separar esas cosas._
+
+### Devstral
+
+También probé Devstral. Funcionó bien en tareas directas de programación y fue especialmente interesante para el trabajo orientado a repositorios. Pero al conectarlo a través del agente de programación, me encontré con el mismo problema general de disponibilidad de herramientas.
+
+_Esto empezaba a ser un patrón._
+
+El modelo podía realizar una tarea cuando se le daba la interfaz adecuada, pero el entorno del agente de programación no necesariamente exponía esa interfaz de forma correcta.
+
+### Qwen3 14B
+
+_Qwen3 14B_ se convirtió en el modelo principal de la configuración actual.
+
+Una de las pruebas útiles fue saltarme por completo el agente de programación y comunicarme con el modelo a través de la API de Ollama compatible con OpenAI. Le di explícitamente la definición de una herramienta y le pedí que la usara.
+
+_Devolvió una llamada a herramienta válida._
+
+Fue una prueba pequeña, pero me dio algo importante. Ahora tenía evidencia de que el modelo podía entender la definición de la herramienta y producir la llamada esperada cuando se le proporcionaba la interfaz directamente. Eso fue la base para mirar más de cerca la capa del agente.
+
+## Agente 1: OpenCode
+
+Para entonces ya estaba probando el modelo a través de un agente de programación, **_OpenCode_**.
+
+OpenCode se comunica con Ollama a través de una API compatible con OpenAI, lo que le permite usar el modelo local sin necesitar el servicio de OpenAI.
+
+La configuración prevista era:
+
+```text
+OpenCode
+   ↓
+API compatible con OpenAI
+   ↓
+Ollama
+   ↓
+Qwen3 14B
+   ↓
+GPU local
+```
+
+La conexión en sí funcionaba. El problema apareció cuando empecé a mirar qué podía hacer realmente el modelo dentro de la sesión.
+
+La configuración indicaba que había herramientas disponibles como estas:
+
+```text
+read
+glob
+grep
+edit
+write
+bash
+task
+```
+
+Pero la sesión del modelo no recibía de forma consistente esas herramientas del sistema de archivos. En su lugar, veía herramientas como:
+
+```text
+task
+todowrite
+webfetch
+write
+```
+
+El modelo intentaba investigar el repositorio, pero las herramientas que necesitaba no estaban realmente disponibles. Esto fue útil porque me dio un fallo concreto que investigar. En lugar de decir que el modelo local no era lo bastante capaz, podía probar las partes por separado.
+
+1. El modelo ya había demostrado que podía hacer llamadas a herramientas válidas directamente a través de Ollama.
+2. La conexión con la API funcionaba.
+3. El problema estaba en algún punto de la integración entre el agente y el modelo.
+
+Eso cambió mi manera de abordar el experimento. Empecé a pensar en la capacidad efectiva del sistema como algo más cercano a:
+
+```text
+Modelo
++
+API
++
+Framework del agente
++
+Definiciones de herramientas
++
+Serialización de herramientas
++
+Permisos
++
+Entorno
+```
+
+## Agente 2: Llevar el experimento a Cline
+
+Como no logré que la configuración de OpenCode funcionara como esperaba, tuve que replantear el enfoque.
+
+Di con la extensión Cline para VS Code, que tenía más sentido para la siguiente etapa del experimento porque VS Code ya es el IDE que uso normalmente para desarrollar. En lugar de introducir otro entorno de desarrollo, podía conectar el modelo local directamente al entorno donde ya trabajo.
+
+La configuración resultante fue:
+
+```text
+VS Code
+   ↓
+Cline
+   ↓
+localhost:11434
+   ↓
+Ollama
+   ↓
+Qwen3 14B
+```
+
+La primera prueba de integración devolvió:
+
+```text
+LOCAL CLINE + OLLAMA OK
+```
+
+Eso confirmó que el flujo de trabajo local básico funcionaba. El siguiente paso era dejar de probar ejemplos aislados y permitir que el agente interactuara con un repositorio real.
+
+## Probar lo que el agente puede hacer realmente
+
+Una vez que Cline estuvo conectado a Ollama, empecé a probar las herramientas en sí.
+
+El repositorio que uso para estos experimentos es el de mi portafolio, en el que trabajo actualmente. Contiene una mezcla de código de aplicación, contenido de proyectos y material de apoyo, y usa tecnologías como:
+
+```text
+React
+TypeScript
+Three.js
+React Three Fiber
+GSAP
+TailwindCSS
+MDX
+Vite
+pnpm
+react-i18next
+Netlify
+Vercel
+GitHub Pages
+```
+
+Esto importa porque no quiero probar el agente solo con ejercicios de programación artificiales. El repositorio ya tiene estructura, dependencias, convenciones y contenido. También hay cosas en él que el agente necesita entender antes de cambiar nada.
+
+Eso acerca la interacción al tipo de trabajo que realmente le pediría a un agente de programación. También implicaba que debía tener cuidado con los permisos y el estado del repositorio.
+
+Las primeras pruebas fueron deliberadamente simples:
+
+```
+| Capacidad                  | Resultado |
+| -------------------------- | --------- |
+| Leer archivos              | Superada  |
+| Buscar en el código        | Superada  |
+| Editar archivos            | Superada  |
+| Leer tras una modificación | Superada  |
+| Ejecutar un comando shell  | Superada  |
+```
+
+Con estas pruebas, el experimento pasó de preguntar si _el modelo puede generar código_ a ver si _el agente puede interactuar realmente con un entorno de desarrollo_.
+
+Ampliaré estas pruebas una por una a medida que avance el experimento, pero por ahora confirman que la interacción básica con las herramientas funciona.
+
+## Lo que establecieron los primeros experimentos
+
+En este punto tenía una base que funcionaba:
+
+```text
+VS Code
+   ↓
+Cline
+   ↓
+Ollama
+   ↓
+Qwen3 14B
+   ↓
+GPU local
+```
+
+Y el agente podía:
+
+```text
+Leer archivos
+Buscar en el repositorio
+Modificar archivos
+Leer las modificaciones
+Ejecutar comandos shell
+```
+
+Más importante aún, las pruebas anteriores con OpenCode ya habían mostrado que estas capacidades no se pueden atribuir simplemente al modelo. La misma capacidad general del modelo puede comportarse de manera distinta según cómo el agente expone las herramientas y cómo esas herramientas llegan a la sesión del modelo.
+
+El sistema funcionaba, pero también noté que algunas interacciones tardaban bastante antes de que el modelo produjera una respuesta o realizara una acción. A estas alturas no quiero suponer de dónde viene ese tiempo. Podría ser el modelo, la cantidad de contexto que se procesa, la interacción con las herramientas o el hardware local.
+
+Esto significa que harán falta más benchmarks para entender los tiempos y averiguar dónde se puede mejorar el flujo de trabajo.
+
+Eso es probablemente lo más útil que aprendí al establecer este punto de partida. Empecé el experimento pensando sobre todo en modelos locales y ahora me interesa más todo el sistema que rodea al modelo.
+
+## Local first, no solo local
+
+La configuración también me da una forma práctica de probar los límites de la inferencia en mi máquina local. El objetivo de este enfoque no es fingir que mi hardware local puede hacerlo todo, sino empezar con lo que ya está disponible y entender dónde están sus límites.
+
+La filosofía que sigo es, más o menos:
+
+```text
+Probar en local
+   ↓
+Medir lo que ocurre
+   ↓
+Entender la limitación
+   ↓
+Decidir si hace falta escalar
+   ↓
+Usar cómputo externo cuando realmente ayude
+```
+
+Eso podría significar un modelo local más grande, tiempo de GPU alquilado o un modelo en la nube. Lo importante para mí es tener una relación más cercana con la tecnología en sí y ser más consciente de cómo la uso.

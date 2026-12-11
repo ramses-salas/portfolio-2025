@@ -64,7 +64,8 @@
     "soon": "coming soon",
     "front": "JOURNAL &",
     "back": "EXPERIMENTS",
-    "backLink": "← journal"
+    "backLink": "← journal",
+    "sections": "Sections"
   },
   "about": {
     "portraitAlt": "Portrait of Ramses Salas",
