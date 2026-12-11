@@ -15,8 +15,7 @@ import { useScrollbar } from '@14islands/r3f-scroll-rig'
 export function Archive() {
   const { t } = useTranslation()
   const locale = useLocale()
-  const seo = getPageContent('archive', locale)?.frontmatter.seo
-  useDocumentHead(seo)
+  useDocumentHead(getPageContent('archive', locale)?.frontmatter.seo)
   const { preview, showPreview, hidePreview, trackPreview } = useHoverPreview()
   const projects = getFilteredProjects('all')
   const { scrollTo } = useScrollbar()
@@ -26,6 +25,12 @@ export function Archive() {
   }, [scrollTo])
 
   useGSAP(() => {
+    gsap.from('.archive-heading', {
+      y: '-20%',
+      autoAlpha: 0,
+      scrollTrigger: { trigger: '.archive-header' },
+    })
+
     gsap.from('.archive-row', {
       autoAlpha: 0,
       y: 10,
@@ -39,8 +44,11 @@ export function Archive() {
       className="flex min-h-screen w-full flex-col gap-10"
       onMouseMove={trackPreview}
     >
-      {seo && <h1 className="sr-only">{seo.title}</h1>}
-      <div className="mt-20 flex flex-col gap-4">
+      {/* Same type as the journal heading, on a single layer. */}
+      <h1 className="archive-header font-syne mt-30 w-full text-[6vw]/[6.2vw] lg:mt-40 lg:text-6xl">
+        <span className="archive-heading block">{t('archive.heading')}</span>
+      </h1>
+      <div className="flex flex-col gap-4">
         <p className="font-pp-neue-montreal text-xs text-gray-600">
           {'> ls -la ./work --sort=date'}
           <br />

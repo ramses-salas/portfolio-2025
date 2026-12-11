@@ -59,6 +59,7 @@
     "web": "Web"
   },
   "archive": {
+    "heading": "ARCHIVE",
     "total": "total {{n}} projects"
   },
   "journal": {
