@@ -7,6 +7,7 @@ import { useScrollbar } from '@14islands/r3f-scroll-rig'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Playground } from './Playground'
+import { LatestArticles } from './LatestArticles'
 import { LatestEvents } from './LatestEvents'
 import { handleScrambleHover } from '../../utils/scrambleText'
 import { getPageContent } from '../../content/loader'
@@ -57,6 +58,21 @@ export function Home() {
           >
             <span data-scramble={t('home.allEvents')}>
               {t('home.allEvents')}
+            </span>
+          </Link>
+        </div>
+      </div>
+      <LatestArticles />
+      <div className="font-pp-neue-montreal -mt-28 flex w-full justify-center lg:-mt-40">
+        <div className="flex w-[930px] justify-end">
+          <Link
+            to="/journal/"
+            data-cursor-text="JOURNAL"
+            onMouseEnter={handleScrambleHover}
+            className="text-l tracking-[0.2em] text-gray-500 uppercase transition-colors duration-300 hover:text-white"
+          >
+            <span data-scramble={t('home.allArticles')}>
+              {t('home.allArticles')}
             </span>
           </Link>
         </div>

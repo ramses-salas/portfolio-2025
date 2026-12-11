@@ -6,7 +6,7 @@ import { useIsMobile } from './useIsMobile'
 
 /**
  * A thumbnail that follows the cursor while a list row is hovered. Render
- * `preview` once in the page, put `trackPreview` on the page's `onMouseMove`
+ * `preview` once in the page, put `trackPreview` on the list's (or page's) `onMouseMove`
  * and call `showPreview` / `hidePreview` from the rows.
  */
 export function useHoverPreview() {
@@ -41,11 +41,15 @@ export function useHoverPreview() {
 
   const trackPreview = contextSafe((e: MouseEvent) => {
     if (isMobile || !previewRef.current) return
+    // While hidden, jump straight to the cursor so it never flies in from afar.
+    const isHidden =
+      Number(gsap.getProperty(previewRef.current, 'opacity')) === 0
     gsap.to(previewRef.current, {
       x: e.clientX,
       y: e.clientY,
-      duration: 0.5,
+      duration: isHidden ? 0 : 0.5,
       ease: 'power3.out',
+      overwrite: 'auto',
     })
   })
 

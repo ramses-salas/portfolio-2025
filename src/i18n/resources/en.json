@@ -24,7 +24,8 @@
   },
   "home": {
     "allProjects": "All projects →",
-    "allEvents": "All events →"
+    "allEvents": "All events →",
+    "allArticles": "All entries →"
   },
   "landing": {
     "line1": "technology",
