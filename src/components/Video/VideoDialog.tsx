@@ -1,4 +1,4 @@
-import { useRef, forwardRef, useImperativeHandle } from 'react'
+import { useRef, useState, forwardRef, useImperativeHandle } from 'react'
 import ReactPlayer from 'react-player'
 
 interface VideoDialogProps {
@@ -13,24 +13,25 @@ export interface VideoDialogRef {
 export const VideoDialog = forwardRef<VideoDialogRef, VideoDialogProps>(
   ({ src }, ref) => {
     const dialogRef = useRef<HTMLDialogElement>(null)
-    const videoRef = useRef<any>(null)
+    // The player only exists while the dialog is open, so pages don't load it
+    // up front and any way of closing (Escape included) stops playback.
+    const [isOpen, setIsOpen] = useState(false)
     const overlayRef = useRef<HTMLDivElement>(null)
 
     useImperativeHandle(ref, () => ({
       open: () => {
         if (dialogRef.current) {
           dialogRef.current.showModal()
+          setIsOpen(true)
           // Focus the overlay to ensure it can capture keyboard events
           setTimeout(() => {
             overlayRef.current?.focus()
           }, 100)
-          if (videoRef.current) videoRef.current.play()
         }
       },
       close: () => {
         if (dialogRef.current) {
           dialogRef.current.close()
-          if (videoRef.current) videoRef.current.pause()
         }
       },
     }))
@@ -38,7 +39,6 @@ export const VideoDialog = forwardRef<VideoDialogRef, VideoDialogProps>(
     const closeDialog = () => {
       if (dialogRef.current) {
         dialogRef.current.close()
-        if (videoRef.current) videoRef.current.pause()
       }
     }
 
@@ -58,6 +58,7 @@ export const VideoDialog = forwardRef<VideoDialogRef, VideoDialogProps>(
       <dialog
         ref={dialogRef}
         onClick={handleClickOutside}
+        onClose={() => setIsOpen(false)}
         tabIndex={-1}
         className="mx-auto my-auto max-h-screen w-full max-w-[1920px] border-none bg-transparent backdrop:bg-black/50 backdrop:backdrop-blur-sm open:flex open:items-center open:justify-center focus:outline-none lg:w-2/3"
       >
@@ -68,16 +69,18 @@ export const VideoDialog = forwardRef<VideoDialogRef, VideoDialogProps>(
           onKeyDown={handleKeyDown}
           aria-label="Video dialog - press escape to close"
         >
-          <ReactPlayer
-            ref={videoRef}
-            src={src}
-            width="100%"
-            height="100%"
-            muted={false}
-            controls
-            playsInline
-            loop
-          />
+          {isOpen && (
+            <ReactPlayer
+              src={src}
+              width="100%"
+              height="100%"
+              playing
+              muted={false}
+              controls
+              playsInline
+              loop
+            />
+          )}
         </div>
       </dialog>
     )

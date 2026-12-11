@@ -11,5 +11,9 @@ export const PERSON_ID = `${SITE_URL}/#person`
 export const projectWorkId = (slug: string) =>
   `${SITE_URL}/project/${slug}/#work`
 
+/** The film a project page plays (language-independent). */
+export const projectFilmId = (slug: string) =>
+  `${SITE_URL}/project/${slug}/#film`
+
 /** An event listed on the events page (language-independent). */
 export const eventId = (slug: string) => `${SITE_URL}/events/#${slug}`

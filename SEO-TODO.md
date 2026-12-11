@@ -62,7 +62,7 @@ Effort: **S** < 1 h · **M** a few hours · **L** a day or more
 
 - [ ] **S** Residencies and training as organizations linked to the Person (data in `src/config/about.ts`)
 - [ ] **M** Collaborators from project credits as `contributor` (needs a person/organization split)
-- [ ] **M** `VideoObject` for project videos (needs upload dates, or Google flags them as incomplete)
+- [x] **M** `VideoObject` for project videos (dated with the project's `date`; year-only projects are skipped until they get a full date)
 
 ## 8. Monitoring
 

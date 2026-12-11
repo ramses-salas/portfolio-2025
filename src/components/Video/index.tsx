@@ -84,9 +84,20 @@ export function Video({
       {showVideo && (
         <>
           <VideoDialog ref={dialogRef} src={videoURL} />
-          <span className="font-pp-neue-montreal absolute bottom-2 left-2 text-base lg:bottom-5 lg:left-5 lg:hidden">
-            /{t('project.watch')}
-          </span>
+          <button
+            type="button"
+            onClick={handleClick}
+            className="border-texture font-pp-neue-montreal absolute bottom-2 left-2 z-10 flex cursor-pointer items-center gap-2 bg-transparent px-3 py-1 text-sm transition-opacity duration-300 [font-variant-ligatures:none] hover:opacity-60 lg:bottom-5 lg:left-5"
+          >
+            <svg
+              aria-hidden
+              viewBox="0 0 10 12"
+              className="h-[0.75em] fill-current"
+            >
+              <path d="M0 0 10 6 0 12Z" />
+            </svg>
+            {t('project.watch')}
+          </button>
         </>
       )}
     </div>

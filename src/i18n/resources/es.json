@@ -2,10 +2,10 @@
   "info": {
     "team": "equipo",
     "tools": "Herramientas",
+    "ai": "IA",
     "type": "Tipo",
     "links": "Enlaces",
-    "client": "Cliente",
-    "tech": "Tecnología"
+    "client": "Cliente"
   },
   "header": {
     "available": "Disponible para proyectos",
@@ -52,7 +52,7 @@
   },
   "project": {
     "upNext": "Siguiente /",
-    "watch": "ver"
+    "watch": "Ver video"
   },
   "categories": {
     "installation": "Instalación",
