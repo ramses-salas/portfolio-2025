@@ -105,12 +105,33 @@ export const getProjectsSortedByDate = (): Project[] =>
 export const getProjectBySlug = (slug: string): Project | undefined =>
   projectsList.find((project) => project.slug === slug)
 
-/** Info sections from the project's MDX frontmatter. */
+/** Display position of an info section; `team` always closes the list. */
+const getInfoRank = ({ header }: InfoSection): number => {
+  switch (header.toLowerCase()) {
+    case 'type':
+      return 0
+    case 'tools':
+      return 1
+    case 'ai':
+      return 2
+    case 'team':
+      return 4
+    default:
+      return 3
+  }
+}
+
+/**
+ * Info sections from the project's MDX frontmatter, in display order: type,
+ * tools, ai, anything else (client, links) as written, then team.
+ */
 export const getProjectInfo = (
   project: Project,
   locale: Locale = DEFAULT_LOCALE
 ): InfoSection[] =>
-  getProjectContent(project.slug, locale)?.frontmatter.info ?? []
+  [...(getProjectContent(project.slug, locale)?.frontmatter.info ?? [])].sort(
+    (a, b) => getInfoRank(a) - getInfoRank(b)
+  )
 
 export const getNextProjectBySlug = (
   slug: string,

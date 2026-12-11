@@ -19,7 +19,10 @@ export function Info({ header, list, children }: InfoProps) {
       </h3>
       <ul className="mb-1 flex flex-col gap-1 lg:mb-2">
         {list.map((listItem, index) => (
-          <li key={index} className="info text-base lg:text-sm">
+          <li
+            key={index}
+            className="info text-base text-balance lg:max-w-44 lg:text-sm"
+          >
             <InlineMarkdown>{listItem}</InlineMarkdown>
           </li>
         ))}

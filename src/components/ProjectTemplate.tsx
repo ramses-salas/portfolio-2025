@@ -150,7 +150,7 @@ export function ProjectTemplate() {
       </div>
       <div className="mt-10 flex w-full flex-col md:mb-10 lg:mt-0 lg:flex-row landscape:flex-row">
         {!isMobile && (
-          <div className="info-wrapper flex flex-1 flex-col gap-4">
+          <div className="info-wrapper flex flex-1 flex-col gap-4 pr-4">
             {info.map((section: InfoSection) => (
               <Info
                 key={section.header}

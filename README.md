@@ -119,7 +119,7 @@ Text that isn't page copy (menu, footer, section headings, buttons, `total N ent
 
 ### Info labels
 
-In a project's `info` frontmatter, `header` is a key (`team`, `tools`, `type`, `links`, `client`, `tech`), not display text. The text shown comes from `src/i18n/resources/<locale>.json` under `info`, so renaming a label for every project is a one-line change in that file. A header with no entry there is shown as written, which works for a one-off label.
+In a project's `info` frontmatter, `header` is a key (`team`, `tools`, `ai`, `type`, `links`, `client`), not display text. The text shown comes from `src/i18n/resources/<locale>.json` under `info`, so renaming a label for every project is a one-line change in that file. A header with no entry there is shown as written, which works for a one-off label. The sections always show as type, tools, ai, the rest, then team, whatever order the frontmatter uses (`getProjectInfo` in `src/config/projects.tsx`).
 
 ### Journal articles
 
