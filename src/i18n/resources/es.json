@@ -76,6 +76,7 @@
     "eventsHeading": "Eventos",
     "eventsLink": "Ver eventos próximos y pasados",
     "total": "total {{n}} entradas",
+    "present": "actualidad",
     "toggleList": "Alternar lista de {{title}}",
     "bio": {
       "exploration": "exploración",

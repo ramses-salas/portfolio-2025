@@ -24,8 +24,10 @@ export interface TimelineEntry {
   organization: string
   /** First year of the entry. Omit when unknown. */
   start?: number
-  /** Last year of the entry. Omit when unknown. */
+  /** Last year of the entry. Omit when unknown or ongoing. */
   end?: number
+  /** Still running: shown as "2024–present". */
+  ongoing?: boolean
   /** Optional URL, e.g. a course page or event listing. */
   link?: string
   /**
@@ -72,11 +74,15 @@ export function formatPublicationDate(
   })
 }
 
-/** Formats an entry's years as a period label, e.g. "2015–2017". */
-export function formatPeriod({
-  start,
-  end,
-}: Pick<TimelineEntry, 'start' | 'end'>): string {
+/**
+ * Formats an entry's years as a period label, e.g. "2015–2017", or
+ * "2024–present" for an ongoing entry (`presentLabel` is the localized word).
+ */
+export function formatPeriod(
+  { start, end, ongoing }: Pick<TimelineEntry, 'start' | 'end' | 'ongoing'>,
+  presentLabel = 'present'
+): string {
+  if (ongoing && start) return `${start}–${presentLabel}`
   if (start && end) return start === end ? `${end}` : `${start}–${end}`
   return `${start ?? end ?? '—'}`
 }
@@ -107,6 +113,17 @@ export const publicationsList: Publication[] = [
 
 /** Reverse-chronological; entries without dates are listed last. */
 export const experienceList: TimelineEntry[] = [
+  {
+    slug: 'freelance-creative-technologist',
+    role: 'Freelance Creative Technologist',
+    organization: 'Independent practice',
+    es: {
+      role: 'Creative Technologist freelance',
+      organization: 'Práctica independiente',
+    },
+    start: 2024,
+    ongoing: true,
+  },
   {
     slug: 'plan-a-engineering',
     role: 'Senior Frontend Developer · Frontend Technical Lead · Engineering Manager',
@@ -175,6 +192,15 @@ export const experienceList: TimelineEntry[] = [
 
 /** Reverse-chronological; entries without dates are listed last. */
 export const trainingList: TimelineEntry[] = [
+  {
+    slug: 'evc-ontology-of-language',
+    role: 'Ontology of Language',
+    organization: 'Escuela para la Vida Consciente (EVC)',
+    es: { role: 'Ontología del lenguaje' },
+    start: 2025,
+    ongoing: true,
+    link: 'https://ondinapilca.com/escuela-para-la-vida/',
+  },
   {
     slug: 'visual-noise-school-of-machines',
     role: 'Visualizing Noise: Creating Beyond Sight',

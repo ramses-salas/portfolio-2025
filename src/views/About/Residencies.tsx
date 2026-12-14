@@ -14,7 +14,7 @@ export function Residencies() {
     const entry = localizeEntry(original, locale)
     return {
       slug: entry.slug,
-      meta: formatPeriod(entry),
+      meta: formatPeriod(entry, t('about.present')),
       label: entry.role,
       tag: entry.organization,
       link: entry.link,

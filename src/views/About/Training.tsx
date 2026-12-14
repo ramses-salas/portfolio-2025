@@ -10,7 +10,7 @@ export function Training() {
     const entry = localizeEntry(original, locale)
     return {
       slug: entry.slug,
-      meta: formatPeriod(entry),
+      meta: formatPeriod(entry, t('about.present')),
       label: entry.role,
       tag: entry.organization,
       link: entry.link,
@@ -26,7 +26,6 @@ export function Training() {
       command={'> ls -la ./cv --filter=training --sort=date'}
       count={t('about.total', { n: items.length })}
       items={items}
-      defaultOpen
     />
   )
 }
