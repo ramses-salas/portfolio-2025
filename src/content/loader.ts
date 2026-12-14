@@ -24,17 +24,36 @@ export interface PageFrontmatter {
   seo: SeoFrontmatter
 }
 
-export type ArticleStatus = 'soon' | 'published'
+export type ArticleStatus = 'draft' | 'soon' | 'published'
+
+export interface VideoClip {
+  /** Length in seconds. */
+  duration: number
+  /** Where the subject starts and ends across the picture, from 0 to 1. */
+  from?: number
+  to?: number
+}
+
+/** Files come from `scripts/make-strip.js`, in `public/journal/<slug>/`. */
+export interface VideoStripFrontmatter extends VideoClip {
+  /** The videos of a joined strip (`scripts/join-strips.js`), in order. */
+  clips?: VideoClip[]
+}
 
 export interface ArticleFrontmatter {
   title: string
-  /** ISO 8601 date ("2026-11-15") or a year ("2026"). */
+  /** ISO 8601 date ("2026-11-15"), a month ("2026-11") or a year ("2026"). */
   date: string
   summary: string
-  /** `soon` articles are listed but not linked until they are `published`. */
+  /**
+   * `soon` articles are listed but not linked until they are `published`.
+   * `draft` ones only exist in development, not in the production build.
+   */
   status: ArticleStatus
   /** Image shown when the entry is hovered in the list. */
   thumbnail?: string
+  /** Makes this a video entry, shown as a strip of its frames. */
+  strip?: VideoStripFrontmatter
   seo: SeoFrontmatter
 }
 
@@ -106,7 +125,9 @@ export function getArticleContent(
   slug: string,
   locale: Locale
 ): MdxDocument<ArticleFrontmatter> | undefined {
-  return resolve(articleModules, 'articles', slug, locale)
+  const document = resolve(articleModules, 'articles', slug, locale)
+  const isDraft = document?.frontmatter.status === 'draft'
+  return isDraft && import.meta.env.PROD ? undefined : document
 }
 
 export interface ArticleEntry {
@@ -115,7 +136,7 @@ export interface ArticleEntry {
 }
 
 /**
- * Every article, newest first. Slugs come from the `content/articles/<slug>`
+ * Every article (no drafts in production), newest first. Slugs come from the `content/articles/<slug>`
  * folders; a locale without a translation falls back to the default language.
  */
 export function getArticles(locale: Locale): ArticleEntry[] {

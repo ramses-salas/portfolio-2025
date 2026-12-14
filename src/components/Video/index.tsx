@@ -4,12 +4,15 @@ import {
   useScrollRig,
   styles,
 } from '@14islands/r3f-scroll-rig'
-import { Suspense, useRef } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadingIndicator } from '../LoadingIndicatior'
 import { WebGLVideo } from './WebGLVideo'
 import { VideoDialog, type VideoDialogRef } from './VideoDialog'
 import type { MediaAsset } from '../../config/projects'
+
+// How far outside the screen a video starts loading, as a share of its height.
+const LOAD_MARGIN = '10%'
 
 interface VideoProps extends MediaAsset {
   className?: string
@@ -30,6 +33,22 @@ export function Video({
   const videoRef = useRef<HTMLVideoElement>(null)
   const dialogRef = useRef<VideoDialogRef>(null)
   const { hasSmoothScrollbar } = useScrollRig()
+  // The file only loads once the video is about to be scrolled to.
+  const [isNear, setIsNear] = useState(false)
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setIsNear(true)
+        observer.disconnect()
+      },
+      { rootMargin: `${LOAD_MARGIN} 0px` }
+    )
+    observer.observe(el.current)
+    return () => observer.disconnect()
+  }, [])
+
   const showVideo = !disableDialog && videoURL
 
   const handleClick = () => {
@@ -49,7 +68,7 @@ export function Video({
         <video
           ref={videoRef}
           className={`${styles.hiddenWhenSmooth} ${mediaClass}`}
-          src={src}
+          src={isNear ? src : undefined}
           loop
           muted
           autoPlay

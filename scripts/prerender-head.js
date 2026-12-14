@@ -104,6 +104,7 @@ async function collectRoutes() {
   for (const { route, directory } of entries) {
     const seoByLocale = {}
     let listed = true
+    let draft = false
     for (const locale of LOCALES) {
       const data = await readFrontmatter(directory, locale)
       if (!data) continue
@@ -111,9 +112,15 @@ async function collectRoutes() {
       // `soon` articles are not linked from the site yet, so keep them out
       // of the sitemap until they are published.
       if (data.status === 'soon') listed = false
+      if (data.status === 'draft') draft = true
     }
     if (!seoByLocale[DEFAULT_LOCALE]) {
       throw new Error(`${directory}: missing ${DEFAULT_LOCALE}.mdx`)
+    }
+    if (draft) {
+      // Drafts get no page, and their media in `public/` is not published.
+      await fs.rm(path.join(DIST, route), { recursive: true, force: true })
+      continue
     }
     routes.push({ route, seoByLocale, listed })
   }

@@ -19,6 +19,13 @@ export function formatFlexibleDate(
 ): string {
   if (/^\d{4}$/.test(date)) return date
   const d = new Date(date)
+  if (/^\d{4}-\d{2}$/.test(date)) {
+    return d.toLocaleDateString(locale, {
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+  }
   return d.toLocaleDateString(locale, {
     day: '2-digit',
     month: 'short',
@@ -40,3 +47,7 @@ export function formatFlexibleDateYear(
     year: 'numeric',
   })
 }
+
+/** Seconds as "0:40". */
+export const formatDuration = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`

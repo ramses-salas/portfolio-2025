@@ -181,7 +181,7 @@ export const trainingList: TimelineEntry[] = [
     organization: 'School of Machines, Making & Make-Believe',
     start: 2026,
     end: 2026,
-    link: 'https://www.instagram.com/p/DUnrBH0FNxB/',
+    link: '/journal/grief-nostalgia-light-fragments/',
   },
   {
     slug: 'figd-3d-specialist',

@@ -1,0 +1,69 @@
+---
+title: Resolume & Sound Reactivity
+date: '2018-01-26'
+summary: Getting inspired by music, making visuals and testing sound reactivity by filtering different frequency spectrums in Resolume.
+status: draft
+strip:
+  duration: 132
+  clips:
+    - { duration: 51, from: 0.1, to: 0.4 }
+    - { duration: 34, from: 0.2, to: 0.8 }
+    - { duration: 47, from: 0.28, to: 0.74 }
+seo:
+  title: Resolume & Sound Reactivity | Journal | Ramses Salas
+  description: Sound-reactive visuals by Ramses Salas, inspired by music and made by filtering different frequency spectrums in Resolume.
+---
+
+[Resolume](https://resolume.com/) is software for mixing video and effects live, mostly used by VJs. It can also filter audio frequencies and use them to control something in the image, such as its size, speed or color.
+
+To do that, it uses the [Fourier transform](https://en.wikipedia.org/wiki/Fourier_transform). A waveform shows how loud a sound is at each moment. The transform breaks it down into frequencies: which pitches are present and how strong each one is. These are grouped into buckets, so a kick drum falls into the low ones and a hi-hat into the high ones.
+
+Filtering means choosing which buckets to use. With all of them, the visuals follow the overall loudness. If I keep only the high ones, the bass can be as loud as it wants and nothing moves until a high note comes in.
+
+That helps me here because all the tracks have distinctive high notes. With the buckets separated, I can use those notes to drive the animation.
+
+## Diluted
+
+<Video
+  className="mb-6"
+  src="/journal/resolume-sound-reactivity/diluted/loop.webm"
+  videoURL="https://vimeo.com/371174902"
+  thresholdWhite={0.16}
+  thresholdGray={0.13}
+/>
+
+Listening to this song, I hear strings vibrating. I translate that into bundles of thin lines and let only the high frequencies move them.
+
+With the rest of the sound filtered out, the lines bend and cross like strings being plucked.
+
+Music: [Inexorable](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200097), Kevin MacLeod (incompetech.com). Licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Blue Line
+
+<Video
+  className="mb-6"
+  src="/journal/resolume-sound-reactivity/blue-line/loop.webm"
+  videoURL="/journal/resolume-sound-reactivity/blue-line/loop.webm"
+  thresholdWhite={0.15}
+  thresholdGray={0.12}
+/>
+
+This one starts from the idea of sound as energy expanding from a center. Thin lines open outward into rings and spirals, and the high frequencies of this song drive how they change.
+
+At times they almost disappear. Then they return as bands of blue dots.
+
+Music: [Blue Line Loop](https://www.dl-sounds.com/royalty-free/blue-line-loop/), DL Sounds
+
+## Sakura
+
+<Video
+  className="mb-6"
+  src="/journal/resolume-sound-reactivity/sakura/loop.webm"
+  videoURL="/journal/resolume-sound-reactivity/sakura/loop.webm"
+  thresholdWhite={0.3}
+  thresholdGray={0.18}
+/>
+
+I'm also exploring graphs in [D3.js](https://d3js.org/): points connected by lines. When I interact with this one, the lines start to look like petals, so I recorded it to play around with the hue in Resolume.
+
+The result reminds me of cherry blossoms, *sakura* in Japanese. No actual flowers involved.

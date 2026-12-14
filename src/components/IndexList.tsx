@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { handleScrambleHover } from '../utils/scrambleText'
 import { AccordionContent, useAccordion } from './Accordion'
 
@@ -19,6 +20,7 @@ export interface IndexListItem {
   label: string
   /** Right metadata column, e.g. a category or an institution. */
   tag?: string
+  /** A path on this site (`/journal/…`) or a full URL, opened in a new tab. */
   link?: string
   /**
    * Individually-linkable items rendered inline after `label` (e.g. several
@@ -180,7 +182,16 @@ export function IndexList({
                   key={item.slug}
                   className={`${id}-row border-t border-white/10 lg:col-span-full lg:grid lg:grid-cols-subgrid`}
                 >
-                  {item.link ? (
+                  {item.link?.startsWith('/') ? (
+                    <Link
+                      to={item.link}
+                      data-cursor-text={cursorText}
+                      onMouseEnter={handleScrambleHover}
+                      className={rowClassName}
+                    >
+                      {rowContent}
+                    </Link>
+                  ) : item.link ? (
                     <a
                       href={item.link}
                       target="_blank"

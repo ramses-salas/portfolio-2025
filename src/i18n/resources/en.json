@@ -63,6 +63,8 @@
     "total": "total {{n}} projects"
   },
   "journal": {
+    "note": "note",
+    "video": "video",
     "total_one": "total {{count}} entry",
     "total_other": "total {{count}} entries",
     "soon": "coming soon",

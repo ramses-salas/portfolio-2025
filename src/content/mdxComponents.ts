@@ -1,6 +1,8 @@
 import type { MDXComponents } from 'mdx/types'
+import { Audio } from '../components/Audio'
 import { Image } from '../components/Image'
 import { Video } from '../components/Video'
+import { YouTube } from '../components/YouTube'
 import { MarkdownLink } from '../components/InlineMarkdown'
 import {
   Col,
@@ -22,6 +24,8 @@ export const mdxComponents: MDXComponents = {
   Col,
   Image,
   Video,
+  Audio,
+  YouTube,
   a: MarkdownLink,
   li: ListItem,
 }

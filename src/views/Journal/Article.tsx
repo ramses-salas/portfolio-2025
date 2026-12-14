@@ -146,7 +146,7 @@ export function Article() {
         <h1 className="article-heading font-syne text-stroke-gray-300 text-stroke-1 text-4xl text-transparent lg:text-5xl">
           {frontmatter.title}
         </h1>
-        <p className="article-heading text-xl text-gray-400 italic">
+        <p className="article-heading text-xl whitespace-pre-line text-gray-400 italic">
           {frontmatter.summary}
         </p>
       </header>
