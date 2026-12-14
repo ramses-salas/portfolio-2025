@@ -263,6 +263,24 @@ export const trainingList: TimelineEntry[] = [
     ],
   },
   {
+    slug: 'isbbc17-valencia',
+    role: 'Third International School on Biomolecular and Biocellular Computing (ISBBC17)',
+    organization: 'Universitat Politècnica de València',
+    start: 2017,
+    end: 2017,
+    // Web Archive copy of the school's talks-and-slides page.
+    link: 'https://web.archive.org/web/20260310163052/https://redbiocom.webs.upv.es/index.php/isbbc17-talks-and-slides/',
+  },
+  {
+    slug: 'iscte-erasmus',
+    role: 'Erasmus Exchange, Computer Science and Engineering',
+    organization: 'Iscte – Instituto Universitário de Lisboa',
+    es: { role: 'Intercambio Erasmus, Ingeniería Informática' },
+    start: 2014,
+    end: 2014,
+    link: 'https://iscte-iul.pt/study/degree/9119',
+  },
+  {
     slug: 'uc3m-computer-science',
     role: "Bachelor's Degree in Computer Science and Engineering",
     organization: 'Universidad Carlos III de Madrid',
@@ -282,6 +300,7 @@ export const residenciesList: TimelineEntry[] = [
     organization: 'CCCBerlin × A MAZE',
     start: 2026,
     end: 2026,
+    link: '/project/sing-or-sink/',
   },
   {
     slug: 'art-space-in-exile-hotel-continental',
@@ -290,5 +309,6 @@ export const residenciesList: TimelineEntry[] = [
     organization: 'Art Space in Exile · Hotel Continental',
     start: 2026,
     end: 2026,
+    link: '/project/the-post-human-shop/',
   },
 ]

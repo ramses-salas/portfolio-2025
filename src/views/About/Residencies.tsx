@@ -17,6 +17,7 @@ export function Residencies() {
       meta: formatPeriod(entry),
       label: entry.role,
       tag: entry.organization,
+      link: entry.link,
     }
   })
 
