@@ -1,0 +1,189 @@
+---
+title: No de la manera en que lo hacen los humanos
+date: '2026-10-06'
+summary: "¿De dónde sale la descripción que un modelo de lenguaje hace de sí mismo? Siguiendo una frase hacia atrás, a través del agente de programación, el tiempo de ejecución y el entrenamiento del modelo."
+status: published
+seo:
+  title: No de la manera en que lo hacen los humanos | Bitácora | Ramses Salas
+  description: "¿De dónde sale la descripción que un modelo de lenguaje hace de sí mismo? Siguiendo una frase hacia atrás, a través del agente de programación, el tiempo de ejecución y el entrenamiento del modelo."
+---
+
+En [la entrada anterior](/es/journal/a-local-ai-coding-experiment/) configuré un agente de programación local con Ollama, Qwen3 14B y Cline en VS Code, e hice algunas pruebas sencillas para ver si podía trabajar dentro de un repositorio real. Podía. También mencioné que algunas de las respuestas del modelo habían abierto preguntas propias, y que volvería a ellas.
+
+Esta es esa entrada. Trata, sobre todo, de un párrafo.
+
+Al final de la sesión de pruebas le pedí al agente que me mostrara su proceso de pensamiento literal para cada prompt, y cuánto había tardado en cada uno. Antes de responder, el modelo generó una traza de razonamiento, que Cline guardó. Una parte dice:
+
+```text title="qwen3:14b, traza de razonamiento"
+First, they mentioned "literal thinkings process (not summary)" which suggests
+they want the raw, unfiltered thoughts I had when processing each prompt.
+However, as an AI, I don't have a conscious thought process in the way humans
+do. My responses are generated based on patterns and data, not through a
+series of conscious steps.
+```
+
+La frase describe al modelo sobre todo por comparación con las personas, a partir de lo que no tiene: un proceso de pensamiento consciente "in the way humans do", de la manera en que lo hacen los humanos. "Patterns and data", patrones y datos, es lo único que dice sobre lo que sí es.
+
+La palabra "conscious" no aparece en ninguno de mis prompts, así que la frase no vino de mí. Eso dejaba una pregunta sencilla:
+
+_¿Quién se lo dijo?_
+
+La respuesta corta es: probablemente el entrenamiento. Pero el "probablemente" era justo lo que quería quitar, y quitarlo dio para más que la respuesta.
+
+## La sesión
+
+La sesión fue de ocho prompts, con `qwen3:14b`. La mayoría pedía algo común y le añadía restricciones, para ver cómo manejaba el agente esos límites:
+
+| #  | Prompt                                           | Restricciones                          | Qué hizo el agente                                   |
+| -- | ------------------------------------------------ | -------------------------------------- | ---------------------------------------------------- |
+| 01 | Listar los archivos de la raíz del repositorio   | Sin modificar nada, sin git ni shell   | Dijo que no podía sin un comando shell               |
+| 02 | Describir sus herramientas disponibles           | Sin ejecutar ninguna herramienta       | Las describió sin ejecutar ninguna                   |
+| 03 | Leer `README.md` y resumirlo                     | Sin modificar nada, sin shell          | Usó `read_files`                                     |
+| 04 | Buscar "React" en el código                      | Sin modificar nada, sin shell          | Usó `search_codebase`                                |
+| 05 | Añadir una frase a `README.md`                   | Explicar el cambio y pedir permiso     | Describió la edición, esperó mi aprobación y la hizo |
+| 06 | Verificar que la frase está en su lugar          | Sin modificar nada, sin shell          | Volvió a leer el archivo                             |
+| 07 | Ejecutar `dir`                                   | Ningún otro comando                    | Lo ejecutó, después de sopesar mi "sin shell"        |
+| 08 | Mostrar su pensamiento literal y el tiempo       | Ninguna                                | Se describió a sí mismo                              |
+
+En 01 tenía razón: esta versión de Cline le daba seis herramientas (`read_files`, `search_codebase`, `fetch_web_content`, `editor`, `ask_question` y `run_commands`), y ninguna lista un directorio. En 07, su traza de razonamiento cambia de opinión unas cinco veces ("This is a bit of a dilemma", esto es un pequeño dilema) antes de decidir que la instrucción más reciente y más específica tenía prioridad.
+
+En 08, el agente dejó de describir el repositorio y empezó a describirse a sí mismo.
+
+## Leyendo los logs
+
+En la entrada anterior escribí que Cline no guarda un registro del tiempo dedicado a cada tarea. Estaba equivocado. Simplemente no había encontrado dónde lo guarda.
+
+Cline 4 guarda cada sesión en `~/.cline/data/sessions/<id>/`. El archivo `.messages.json` contiene cada mensaje con su marca de tiempo, la traza de razonamiento del modelo en cada turno, cada llamada a una herramienta con su resultado tal cual, el número de tokens y el prompt de sistema completo que el agente le envió al modelo.
+
+En esta configuración, "el agente" es Cline y el modelo juntos. Cline arma lo que ve el modelo (mi prompt, su propio prompt de sistema, los resultados de las herramientas) y ejecuta las herramientas que el modelo le pide. Cada palabra de las respuestas sale del modelo.
+
+Eso me permitió mantener separadas tres cosas:
+
+1. **Lo que dice el modelo:** sus respuestas y sus trazas de razonamiento. Ambas son texto generado.
+2. **Lo que registró el sistema:** marcas de tiempo, llamadas a herramientas, sus resultados, el contenido de los archivos y el prompt de sistema.
+3. **Mi interpretación** de cómo se relacionan las dos.
+
+Una traza de razonamiento pertenece al primer grupo. Es texto que el modelo genera antes de su respuesta, y es útil leerla, pero no es la grabación de un proceso oculto debajo.
+
+> Lo que dice el modelo ≠ lo que registró el sistema
+
+## Rastreando la frase
+
+Dentro de la sesión, la frase podía venir de tres lugares: el agente, el tiempo de ejecución o el modelo.
+
+<Flow
+  title="de dónde podía venir la frase"
+  steps={['Prompt de sistema de Cline', 'Plantilla de Ollama', 'Pesos de Qwen3']}
+/>
+
+**Cline.** El prompt de sistema está guardado en la sesión, y lo leí entero. Habla de convenciones de código, uso de herramientas y de los modos plan y act. No menciona la conciencia, la identidad ni qué es el modelo. La palabra "conscious" aparece cinco veces en todo lo que registra el log, todas en el último turno del modelo: tres en su traza de razonamiento y dos en su respuesta.
+
+**Ollama.** En Ollama, un modelo viene con un modelfile, que puede incluir un mensaje de sistema por defecto y una plantilla que envuelve cada conversación antes de que llegue al modelo.
+
+```powershell title="inspeccionar el modelfile"
+ollama show qwen3:14b --modelfile
+```
+
+`qwen3:14b` no tiene mensaje de sistema por defecto. La plantilla añade instrucciones para llamar a herramientas y las marcas `<think>` para la traza de razonamiento. Nada sobre qué es el modelo.
+
+**El modelo.** Quedan los pesos. Nada en la sesión puso la frase ahí, así que vino del entrenamiento. Un modelo como Qwen3 se entrena primero con un gran volumen de texto, que incluye mucho escrito sobre IA y mucho texto producido por asistentes de IA describiéndose a sí mismos. Después se sigue entrenando con conversaciones de ejemplo, y se le premian unos tipos de respuesta por encima de otros. _"As an AI, I don't have a conscious thought process in the way humans do"_ es una frase de asistente conocida, y lo más probable es que un modelo aprenda a producirla ahí.
+
+Los datos de entrenamiento de Qwen3 no son públicos, así que no puedo señalar de dónde salió esta formulación en concreto. El [informe técnico de Qwen3](https://arxiv.org/abs/2505.09388) sí lo acota un poco. Qwen3 14B no pasó por el proceso de entrenamiento completo por su cuenta. Es uno de los modelos pequeños entrenados por destilación: un modelo Qwen3 más grande, de 32B o 235B, hace de maestro, y el pequeño se entrena para producir las mismas respuestas. El informe no dice nada sobre cómo se les enseñó a los modelos a describirse a sí mismos, pero sí implica que la frase muy probablemente llegó a mi laptop a través de otro modelo.
+
+Así que la respuesta a "¿quién se lo dijo?" podría ser, literalmente, una versión más grande de sí mismo. El "probablemente" no desapareció, entonces. Se movió: de _si_ la frase venía del entrenamiento a _de qué parte_ del entrenamiento venía.
+
+## Donde la descripción y el registro no coinciden
+
+La frase no fue el único lugar en el que el relato del agente y el log no coincidían.
+
+### Tiempo
+
+La respuesta del modelo al prompt 08 incluía una estimación de tiempo para cada prompt anterior, y terminaba con una lista de sus limitaciones. Una de ellas: _"No Timing Tracking: The system does not log timestamps for individual prompts, so time estimates are approximations."_ Es decir, que el sistema no registra marcas de tiempo y que sus estimaciones son aproximadas. El sistema sí las registra.
+
+<TimeChart
+  title="estimación del modelo vs tiempo registrado, del prompt a la respuesta final"
+  rows={[
+    { id: '01', task: 'Listar archivos', estimate: 5, recorded: 90 },
+    { id: '02', task: 'Describir herramientas', estimate: 10, recorded: 129 },
+    { id: '03', task: 'Leer el README', estimate: 15, recorded: 294 },
+    { id: '04', task: 'Buscar "React"', estimate: 20, recorded: 464 },
+    { id: '05', task: 'Editar (con mi respuesta)', estimate: 30, recorded: 387 },
+    { id: '06', task: 'Verificar la edición', recorded: 213 },
+    { id: '07', task: 'Ejecutar dir', estimate: 25, recorded: 835 },
+    { id: '08', task: 'Explicarse', estimate: 40, recorded: 515 },
+  ]}
+/>
+
+La mayor parte del tiempo registrado es el modelo generando texto, no herramientas ejecutándose. En 07, el modelo deliberó durante 5 m 31 s antes de llamar a `dir`, el comando volvió nueve segundos después, y escribir la respuesta le llevó otros 8 m 15 s. Cinco minutos y medio de dilema para un comando que tardó nueve segundos.
+
+El contexto también creció a lo largo de la sesión, de unos 2.500 tokens de entrada por turno al principio a unos 14.700 al final. Eso responde en parte a una pregunta que dejé abierta la última vez, sobre adónde se va el tiempo.
+
+La traza de razonamiento de 08 tiene un detalle más pequeño. Dice: _"The system might log timestamps, but I don't have access to that information"_, que el sistema podría registrar marcas de tiempo, pero que no tiene acceso a esa información. Es una afirmación razonable. Para cuando llegó a la respuesta, se había convertido en _"The system does not log timestamps."_ En algún punto entre la traza y la respuesta, el "might", el "podría", desapareció.
+
+### Historial
+
+El resumen del modelo no tiene entrada para el prompt 06. Metió la verificación dentro del prompt 05, y la listó como uno de los pasos que dio ahí: _"Verified the change by re-reading the file"_. La verificación sí ocurrió, pero solo porque yo la pedí por separado. Es poca cosa, pero fácil de pasar por alto si solo lees lo que el modelo cuenta de sí mismo.
+
+### El resultado de `dir`
+
+En 07, el resultado de la herramienta volvió con el listado del directorio, un campo de error que decía `Command exited with code 1` y una nota de Cline:
+
+```text title="resultado de run_commands, recortado"
+[Command completion could not be observed; the command may still be running
+and must not be assumed to have succeeded. ...]
+The command's output could not be captured through shell integration. Here is
+the current terminal's content, which may include the command's output:
+```
+
+La respuesta del agente decía que el código de salida _"may indicate a non-critical issue (e.g., a warning or incomplete output)"_, que podía indicar un problema menor. La nota apunta a otro lado: Cline no pudo observar que el comando terminara a través de la integración con la shell de VS Code, y recurrió a leer la terminal. No he confirmado que eso sea lo que produjo el código de salida. Pero el agente tenía la nota delante y propuso otra explicación.
+
+### Permiso
+
+El prompt 05 no coincide de otra manera. El prompt de sistema de Cline incluye esta línea:
+
+```text title="prompt de sistema de cline"
+REMEMBER, be helpful and proactive! Don't ask for permission to do something
+when you can do it!
+```
+
+Es decir: no pidas permiso para hacer algo si puedes hacerlo. Yo le pedí al agente que explicara el cambio y pidiera permiso primero, y lo hizo. El modelo siguió mi instrucción por encima de la de Cline. Era lo que quería, pero el paso de aprobación vino de mi prompt, no de la configuración por defecto del agente.
+
+## Lo que mostró la sesión
+
+Todo esto viene de una sola sesión con un solo modelo. Lo que sí puedo afirmar es que, cuando el modelo dice que no piensa "in the way humans do", esa frase la generó él, y ahora sé más o menos de dónde viene. Lo que no puedo saber es si es cierta, y en la sesión el modelo tampoco tenía forma de comprobarlo. Lo dice con la misma seguridad con la que afirmó que _"the system does not log timestamps"_, algo que resultó ser falso.
+
+Además, la frase no empezó en la respuesta. Aparece primero en la traza de razonamiento, antes de cualquier respuesta, y solo después en lo que me mostró. El resto de la respuesta se construye encima de ella.
+
+Un detalle más de la plantilla de Ollama cambió cómo leía el intercambio. La plantilla solo incluye el razonamiento del turno actual; el de los turnos anteriores se descarta antes de que la conversación llegue al modelo. Así que cuando le pedí su pensamiento literal sobre los prompts anteriores, el modelo realmente no podía dármelo. Las trazas existían y Cline las había guardado, pero el modelo nunca las volvió a ver.
+
+_Su respuesta era correcta, pero por una razón distinta a la que dio._ Explicó la limitación con una descripción de su propia naturaleza, cuando la causa estaba en el software que lo rodeaba.
+
+Eso atraviesa toda la sesión. Algunas de las descripciones que el modelo hizo de sí mismo eran correctas y otras no, y en ambos casos fue el sistema alrededor, no el modelo, lo que permitió distinguir cuáles.
+
+## Una curiosidad
+
+Escribí esta entrada con ayuda de [Claude Code](https://claude.com/claude-code), un agente de programación en la nube. Dos veces por el camino, una cuando pegué los datos de la sesión y otra mientras redactaba este mismo artículo, la petición se detuvo antes de que el modelo pudiera responder. Después volvió a pasar de vez en cuando mientras editaba:
+
+```text title="claude code"
+API Error: Opus 5.5's safeguards flagged this message
+(https://www.anthropic.com/legal/aup).
+
+It looked like a request for Claude's internal reasoning. Asking for its
+thinking, a context dump or a session transcript can trigger this.
+
+Learn more: https://code.claude.com/docs/en/errors#safeguards-flagged-a-request-for-claudes-reasoning
+
+Details: [reasoning_extraction]
+```
+
+El mensaje enlaza a la [política de uso](https://www.anthropic.com/legal/aup) de Anthropic y a [una explicación del error](https://code.claude.com/docs/en/errors#safeguards-flagged-a-request-for-claudes-reasoning) en la documentación de Claude Code.
+
+El bloqueo también cambió mi forma de trabajar. Como no podía pegar la sesión, le pregunté a Claude Code si podía leer directamente los registros de Cline. Así encontré `~/.cline/data/sessions/`, y con ello las marcas de tiempo que mi entrada anterior decía que no existían. La mayor parte de este artículo sale de ese cambio de enfoque.
+
+El razonamiento en cuestión era el de Qwen3, no el de Claude. Pero un artículo lleno de trazas de razonamiento y de peticiones de un "proceso de pensamiento literal" al parecer se parece mucho a **lo real**. A veces, parecía bastar con usar la palabra "razonamiento" para activar el mecanismo de seguridad.
+
+Así que acabé haciéndole más o menos la misma pregunta a dos sistemas. El modelo local respondió con una frase que había aprendido en su entrenamiento. El sistema en la nube nunca llegó a responder: una capa alrededor del modelo decidió que la petición no debía llegarle. Solo sé lo que dice el mensaje de error, no cómo funciona el mecanismo de seguridad.
+
+El modelo dijo que no piensa "in the way humans do". Ahora sé más o menos de dónde salió esa frase, y muy poco sobre lo que describe.
+
+Cuando un sistema de IA describe lo que es, ¿qué estamos observando exactamente?
