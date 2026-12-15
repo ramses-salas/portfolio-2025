@@ -69,7 +69,9 @@
     "front": "JOURNAL &",
     "back": "EXPERIMENTS",
     "backLink": "← journal",
-    "sections": "Sections"
+    "sections": "Sections",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "about": {
     "portraitAlt": "Portrait of Ramses Salas",

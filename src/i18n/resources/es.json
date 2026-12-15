@@ -69,7 +69,9 @@
     "front": "BITÁCORA &",
     "back": "EXPERIMENTOS",
     "backLink": "← bitácora",
-    "sections": "Secciones"
+    "sections": "Secciones",
+    "copy": "Copiar",
+    "copied": "Copiado"
   },
   "about": {
     "portraitAlt": "Retrato de Ramses Salas",

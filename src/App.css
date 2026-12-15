@@ -242,3 +242,14 @@
     filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35));
   }
 }
+
+/* Code blocks highlighted by rehype-pretty-code (see CodeBlock.tsx).
+   Padding sits on each line so highlighted lines run the full width. */
+.code-block [data-line] {
+  padding: 0 1rem;
+}
+
+.code-block [data-highlighted-line] {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 2px 0 0 rgb(255 255 255 / 0.4);
+}
