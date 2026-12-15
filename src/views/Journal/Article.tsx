@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Children, isValidElement, useLayoutEffect, useRef } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,7 @@ import { handleScrambleHover } from '../../utils/scrambleText'
 import { textOf } from '../../utils/textOf'
 import { Code, CodeFigure, CodePre } from '../../components/CodeBlock'
 import { Flow } from '../../components/Flow'
+import { Image } from '../../components/Image'
 import { TimeChart } from '../../components/TimeChart'
 import { ArticleNav } from './ArticleNav'
 
@@ -31,6 +32,26 @@ function headingId(children: ReactNode): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+}
+
+/**
+ * Plain Markdown images (`![alt](src)`) go through the same WebGL shader as
+ * <Image>, with thresholds suited to screenshots. `w-fit` keeps the image at
+ * its natural size, capped at the column width, so a portrait screenshot
+ * doesn't stretch to fill it. For other thresholds or sizes, use <Image>.
+ */
+function MarkdownImage({ src, alt }: ComponentProps<'img'>) {
+  if (!src) return null
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      thresholdWhite={0.3}
+      thresholdGray={0.15}
+      loading="lazy"
+      className="mx-auto my-8 w-fit max-w-full"
+    />
+  )
 }
 
 // Long-form prose styling, on top of the components every MDX file gets.
@@ -52,9 +73,18 @@ const articleComponents: MDXComponents = {
       {children}
     </h3>
   ),
-  p: ({ children }: Children) => (
-    <p className="mb-4 text-base leading-relaxed">{children}</p>
-  ),
+  // Markdown puts a standalone image in its own paragraph; <Image> renders
+  // divs, which can't sit inside a <p>, so such a paragraph is unwrapped.
+  p: ({ children }: Children) => {
+    const kids = Children.toArray(children)
+    if (
+      kids.length === 1 &&
+      isValidElement(kids[0]) &&
+      kids[0].type === MarkdownImage
+    )
+      return kids[0]
+    return <p className="mb-4 text-base leading-relaxed">{children}</p>
+  },
   Flow,
   TimeChart,
   // A short pull-out line, e.g. an observation set apart from the prose.
@@ -63,18 +93,7 @@ const articleComponents: MDXComponents = {
       {children}
     </blockquote>
   ),
-  // Plain Markdown images, e.g. screenshots. Unlike <Image>, no WebGL
-  // shader, so interface text stays legible. Shown at natural size, muted
-  // into the page (grayscale, slightly transparent) until hovered.
-  // Not mix-blend-mode: the scroll animations isolate it from the page.
-  img: ({ src, alt }: ComponentProps<'img'>) => (
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      className="mx-auto my-8 block h-auto max-w-full border border-white/10 opacity-80 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0"
-    />
-  ),
+  img: MarkdownImage,
   figure: CodeFigure,
   pre: CodePre,
   code: Code,

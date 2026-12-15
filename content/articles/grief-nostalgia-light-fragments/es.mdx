@@ -1,10 +1,7 @@
 ---
 title: 'Grief & Nostalgia: Light Fragments'
 date: '2026-03-20'
-summary: |-
-  para acompañar lo que permanece,
-  para honrar lo que alguna vez fue,
-  para abrirse al aquí y al ahora.
+summary: 'para acompañar lo que permanece, para honrar lo que alguna vez fue, para abrirse al aquí y al ahora.'
 status: published
 strip:
   duration: 40
@@ -23,15 +20,77 @@ seo:
   thresholdGray={0.1}
 />
 
-Acabo de terminar [*Visualizing Noise*](https://www.instagram.com/p/DUnrBH0FNxB/), un curso en línea de cinco semanas con la guía de [@abbyportner](https://www.instagram.com/abbyportner/) en [@schoolofma](https://www.instagram.com/schoolofma/). Todo el tiempo pasábamos cosas de un medio a otro: del sonido al dibujo, del cine a la música, de las palabras a lo visual. Esta animación es a donde llegué.
+Acabo de terminar [*Visualizing Noise*](https://www.instagram.com/p/DUnrBH0FNxB/), un curso en línea de cinco semanas con la guía de [Abigail Portner](https://www.abigailportner.com/) en la [School of Machines, Making & Make-Believe](https://www.schoolofma.org/). Cada sesión nos pedía inspirarnos de un medio a otro: del sonido al dibujo, del video a la música, de las palabras a lo visual. Esta animación es a donde llegué.
 
-## Del sonido al dibujo, del cine a la música
+Casi todo lo que escribo aquí trata de cómo se comportan los sistemas. Esta entrada está más cerca del proceso en sí: las decisiones, los desvíos y lo que estaba viviendo mientras la hacía.
 
-El primer ejercicio era dibujar lo que oíamos. La tarea iba al revés: componer cuatro minutos de música para una película muda, [*The Midnight Party*](https://www.youtube.com/watch?v=zhrolnhPo-s), de Joseph Cornell.
+## Del video a la música
 
-<YouTube id="zhrolnhPo-s" title="Joseph Cornell, The Midnight Party (1938)" />
+El primer ejercicio era dibujar lo que oíamos mientras Abby proponía diferentes sonidos.
 
-Hice la mía en [Strudel](https://strudel.cc/), donde la música se escribe como código. El archivo todavía se llama "unfinished" (sin terminar), y es verdad.
+<Image
+  className="mx-auto my-8 max-w-2xl"
+  src="/journal/grief-nostalgia-light-fragments/sound-drawing.webp"
+  alt="Dibujo del primer ejercicio: formas de colores, bocetos y palabras sobre un fondo oscuro, entre ellos un baterista y un guitarrista, una pareja bailando, un tin whistle y las palabras nostalgia, tensión y romance"
+  thresholdWhite={0.2}
+  thresholdGray={0.2}
+  loading="lazy"
+/>
+
+La tarea iba al revés: componer cuatro minutos de música para una película muda, [*The Midnight Party*](https://www.youtube.com/watch?v=zhrolnhPo-s), de Joseph Cornell.
+
+<YouTube
+  id="zhrolnhPo-s"
+  title="Joseph Cornell, The Midnight Party (1938)"
+  thumbnail="/journal/grief-nostalgia-light-fragments/midnight-party.webp"
+/>
+
+Hice la mía en [Strudel](https://strudel.cc/), donde la música se escribe como código. Empezó con una sola onda senoidal:
+
+<Strudel title="Punto de partida, en vivo">
+
+```js
+setCps(150 / 60 / 4)
+
+$ARP1:
+  s("sine")
+  .room(0.6)
+  .delay(0.25)
+  .lpf(slider(47.1,0,300))
+  .lpenv(slider(4.45,0,10))
+  .lpattack(slider(3.68,0,10))
+  ._scope()
+```
+
+</Strudel>
+
+La primera línea define el tempo: 150 pulsos por minuto, cuatro pulsos por ciclo. Todos los bocetos lo comparten. Después, cada línea cambia un poco el sonido. `room` y `delay` añaden espacio y eco, y los tres sliders dan forma a un filtro paso bajo que se abre despacio al inicio de cada nota.
+
+La última línea, `._scope()`, dibuja la forma de onda mientras suena, así que de algún modo el código también hacía el primer ejercicio. Dale play y mueve los sliders, y el dibujo cambia con el sonido.
+
+Una criatura pequeña de la película se mueve como una ameba, y una de las escenas tiene pájaros de fondo. Cada sonido es una sola línea, y los dos están en este editor:
+
+<Strudel
+  title="Ameba y pájaros, en vivo"
+  note="Cada $: inicia un patrón, y todos suenan al mismo tiempo. Para silenciar uno, añade un guion bajo delante (_$:) y pulsa Ctrl+Enter para actualizar. Quita el guion bajo para que vuelva a sonar."
+>
+
+```js
+setCps(150 / 60 / 4)
+samples('github:tidalcycles/dirt-samples')
+
+// ameba
+$: n(irand(32).seg(8).rib(10,1)).s("wind").decay(0.7).gain(0.1).room(1).roomsize(7)
+
+// pájaros
+$: n(irand(24).seg(8).rib(1055,1)).s("birds").decay(0.7).gain(0.01).room(1).roomsize(7).fast(1)
+```
+
+</Strudel>
+
+`irand(32).seg(8)` elige ocho números al azar por ciclo, y `rib(10,1)` repite uno de esos ciclos una y otra vez, así que el azar se asienta en una frase corta que se repite. Cada número elige uno de los samples de viento de Strudel, cortado por `decay` y colocado en un `room` grande. La línea de los pájaros funciona igual, con samples de pájaros en lugar de viento y otro ciclo para repetir.
+
+Después grabé cada parte en [Audacity](https://www.audacityteam.org/) y las ordené rápido en una línea de tiempo. El archivo todavía se llama "unfinished" (sin terminar), y es verdad.
 
 <Audio src="/journal/grief-nostalgia-light-fragments/soundtrack.mp3" title="Banda sonora, sin terminar" />
 
@@ -41,18 +100,103 @@ En la segunda sesión escribimos palabras para lo que oíamos. Algunas de las m�
 
 Después había que hacerlas visibles. Hice una simulación de partículas en [TouchDesigner](https://derivative.ca/): una línea fina y azul que se abre en ramas, se deshace y vuelve a empezar. Viéndola ahora, ya intentaba ser un árbol.
 
-## El mismo inicio, distintos caminos
+<Video
+  className="my-8"
+  src="/journal/grief-nostalgia-light-fragments/words-to-visuals.webm"
+  videoURL="/journal/grief-nostalgia-light-fragments/words-to-visuals.webm"
+  thresholdWhite={0.2}
+  thresholdGray={0.2}
+/>
+
+Las partículas salen del componente `particlesGpu` de TouchDesigner. Lo interesante resultó ser su entrada _Extra Forces_, que recibe un CHOP. Le conecté un Constant CHOP que define una fuerza extra, con posición, radio, cantidad y dirección. Sumada al viento hacia arriba y a la turbulencia, esa única fuerza es la que le da forma a la línea.
+
+<Image
+  className="my-8"
+  src="/journal/grief-nostalgia-light-fragments/touchdesigner-extra-forces.webp"
+  alt="TouchDesigner: los parámetros Forces de particlesGpu, con un Constant CHOP llamado constant_extraForce conectado a Extra Forces"
+  thresholdWhite={0.5}
+  thresholdGray={0.2}
+  loading="lazy"
+/>
+
+## De las emociones al material
 
 Para la tercera sesión, cada quien estaba en otro lugar. Teníamos el mismo punto de partida y los mismos ejercicios. ¿Cómo terminamos en caminos tan distintos?
 
-El mío me llevó a mi tin whistle. Pasé el resto de las sesiones tocándolo para hacer música ambiental, y una de esas grabaciones es un cover de una canción de *Inuyasha*.
+La tercera sesión era sobre las emociones, en particular la nostalgia. Me preguntaba con qué otra cosa, además de código, podía hacer sonido, y me acordé de mi compra más reciente de fantasía élfica: un tin whistle. Lo había estado practicando desde que lo compré, así que lo intenté.
 
-<Audio src="/journal/grief-nostalgia-light-fragments/tin-whistle.mp3" title="Tin whistle, cover de Inuyasha" />
+Elegí *Inuyasha's Lullaby*, una canción que me lleva de vuelta a cuando era adolescente, algo difícil de ignorar en una sesión sobre la nostalgia. Usé [este cover de Windy Whistle](https://www.youtube.com/watch?v=uNA4bAwubEo) como referencia. Esta es mi grabación:
 
-## Al revés
+<Audio src="/journal/grief-nostalgia-light-fragments/tin-whistle.mp3" title="Tin whistle, Inuyasha's Lullaby" />
 
-Para la pieza final estaba explorando el duelo y la nostalgia, así que invertí esa grabación. Una canción conocida, yendo en la dirección equivocada, me pareció lo adecuado.
+No es perfecta, pero era material con el que podía trabajar.
 
-Hice el video en [Blender](https://www.blender.org/). El árbol se genera con nodos de geometría, así que en lugar de modelarlo a mano puedo cambiar sus parámetros y animarlos. Las hojas son puntos de luz. Salen de la oscuridad, unas cuantas se alejan y las demás se apagan.
+En esa misma época también estaba viviendo el duelo de distintas cosas en mi vida. Eso me dio la idea de invertir la grabación para la pieza final, y escuchar cómo podría sonar volver. Una canción conocida, yendo en la dirección equivocada, me pareció lo adecuado.
 
-Lo que más me interesa es lo que pasa en cada cambio de medio. Algo se pierde, y aparece algo que no tenía planeado. Empecé dibujando un sonido, y ahora tengo un árbol.
+Lo visual siguió desarrollándose junto con el sonido. Así se veían las partículas para entonces, con la canción invertida:
+
+<Video
+  className="my-8"
+  src="/journal/grief-nostalgia-light-fragments/session-3.webm"
+  videoURL="/journal/grief-nostalgia-light-fragments/session-3.webm"
+  sound
+  thresholdWhite={0.2}
+  thresholdGray={0.2}
+/>
+
+También empecé a hacerlas brillar y a añadir degradados suaves. En la red de TouchDesigner, un Luma Blur usa la profundidad de las partículas para decidir cuánto desenfocarlas, y el resultado se combina en modo screen sobre la versión nítida. Un Bloom añade el brillo, y un Lookup con un Ramp lleva el brillo a un degradado de verde oscuro a blanco.
+
+<Image
+  className="my-8"
+  src="/journal/grief-nostalgia-light-fragments/touchdesigner-glow-network.webp"
+  alt="Red de TouchDesigner para el brillo: particlesGpu, Luma Blur controlado por la profundidad, Screen, Bloom, y un Lookup con un Ramp"
+  thresholdWhite={0.5}
+  thresholdGray={0.2}
+  loading="lazy"
+/>
+
+## De las partículas a un árbol
+
+En la cuarta sesión quería que lo visual se convirtiera más claramente en un árbol. Partía de la idea de la energía que surge y se desvanece como parte del ciclo de la vida, y un árbol me pareció la forma adecuada. Me acordé de un [generador procedural de árboles](https://rc12.gumroad.com/l/fantasytree) para [Blender](https://www.blender.org/) que había encontrado en Gumroad, y decidí adaptarlo y ver qué podía animar.
+
+<Image
+  className="my-8"
+  src="/journal/grief-nostalgia-light-fragments/blender-tree.webp"
+  alt="Vista de Blender: el árbol procedural, con su tronco, ramas y hojas, antes de cualquier material"
+  thresholdWhite={0.5}
+  thresholdGray={0.3}
+  loading="lazy"
+/>
+
+El árbol se genera con nodos de geometría, así que en lugar de modelarlo a mano puedo cambiar sus parámetros y animarlos. Empecé por las hojas y les di un material de emisión, para que ellas mismas iluminen la escena. Después animé su tamaño y la fuerza del viento, para que la luz crezca, se mueva y se atenúe en un ciclo.
+
+Las hojas salen de la oscuridad, unas cuantas se alejan y las demás se apagan. Con la grabación invertida como sonido, eso se convirtió en la animación al inicio de esta entrada.
+
+## De la pantalla al vidrio
+
+En la última sesión, Abby nos pidió pensar dónde podrían vivir nuestras piezas. Imaginé la mía dentro de un objeto de vidrio, un poco como la rosa de *La Bella y la Bestia*. Para meter el árbol ahí, pensé en el [fantasma de Pepper](https://es.wikipedia.org/wiki/Fantasma_de_Pepper): una lámina de vidrio o acrílico transparente, puesta en ángulo, refleja la imagen de una pantalla oculta, así que la imagen parece flotar en el espacio detrás de ella.
+
+Cortar el acrílico con la forma exacta del recipiente resultó más difícil de lo que parece. Para una prueba rápida, usé mi tablet como pantalla:
+
+<Image
+  className="mx-auto my-8 max-w-sm"
+  src="/journal/grief-nostalgia-light-fragments/glass-test.webp"
+  alt="Prueba rápida: un frasco de vidrio sobre una tablet, con la imagen luminosa visible dentro"
+  thresholdWhite={0.4}
+  thresholdGray={0.15}
+  loading="lazy"
+/>
+
+Es tosca, pero bastó para ver la luz dentro del vidrio en lugar de en una pantalla.
+
+## Mirando atrás
+
+Todo el proceso fue divertido, emotivo y terapéutico. También fue bueno ver a dónde llegó cada quien: quilting, figuras de plastilina, paisajes sonoros de ciudades, e incluso limpiar un estudio para poder seguir creando. Teníamos los mismos ejercicios, pero cada quien llevó su propio material, y parece que ahí es donde se separaron los caminos.
+
+Cada cambio de medio también perdió algo y añadió algo que no había planeado. Empecé dibujando un sonido y terminé con un árbol.
+
+Escribí unas líneas durante el proceso. Ahora se leen en parte como declaración, en parte como presagio:
+
+> para acompañar lo que permanece,<br />
+> para honrar lo que alguna vez fue,<br />
+> para abrirse al aquí y al ahora.

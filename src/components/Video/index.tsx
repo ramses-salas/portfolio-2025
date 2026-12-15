@@ -16,6 +16,9 @@ const LOAD_MARGIN = '10%'
 
 interface VideoProps extends MediaAsset {
   className?: string
+  /** The video has a soundtrack: show a button to turn it on. It still starts
+   * muted, since browsers only allow sound after the reader asks for it. */
+  sound?: boolean
 }
 
 export function Video({
@@ -26,6 +29,7 @@ export function Video({
   disableDialog = false,
   videoURL,
   className,
+  sound = false,
   children,
 }: VideoProps) {
   const { t } = useTranslation()
@@ -35,6 +39,20 @@ export function Video({
   const { hasSmoothScrollbar } = useScrollRig()
   // The file only loads once the video is about to be scrolled to.
   const [isNear, setIsNear] = useState(false)
+  const [muted, setMuted] = useState(true)
+
+  const toggleSound = () => {
+    const video = videoRef.current
+    if (!video) return
+    video.muted = !muted
+    // Start from the beginning the first time, so the song is heard whole.
+    if (muted && video.currentTime > 0 && !video.dataset.heard) {
+      video.currentTime = 0
+      video.dataset.heard = 'true'
+    }
+    void video.play()
+    setMuted(!muted)
+  }
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -99,6 +117,16 @@ export function Video({
             )}
           </ScrollScene>
         </UseCanvas>
+      )}
+      {sound && (
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-pressed={!muted}
+          className="border-texture font-pp-neue-montreal absolute right-2 bottom-2 z-10 cursor-pointer bg-transparent px-3 py-1 text-sm transition-opacity duration-300 [font-variant-ligatures:none] hover:opacity-60 lg:right-5 lg:bottom-5"
+        >
+          {muted ? t('project.soundOn') : t('project.soundOff')}
+        </button>
       )}
       {showVideo && (
         <>

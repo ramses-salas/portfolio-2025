@@ -52,7 +52,9 @@
   },
   "project": {
     "upNext": "Up Next /",
-    "watch": "Watch film"
+    "watch": "Watch",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off"
   },
   "categories": {
     "installation": "Installation",
@@ -74,6 +76,8 @@
     "sections": "Sections",
     "copy": "Copy",
     "copied": "Copied",
+    "play": "Play",
+    "pause": "Pause",
     "chart": {
       "estimated": "estimated",
       "recorded": "recorded",
