@@ -10,7 +10,7 @@ export function Experience() {
     const entry = localizeEntry(original, locale)
     return {
       slug: entry.slug,
-      meta: formatPeriod(entry),
+      meta: formatPeriod(entry, t('about.present')),
       label: entry.role,
       tag: entry.organization,
     }
@@ -24,6 +24,7 @@ export function Experience() {
       command={'> ls -la ./cv --filter=experience --sort=date'}
       count={t('about.total', { n: items.length })}
       items={items}
+      defaultOpen
     />
   )
 }

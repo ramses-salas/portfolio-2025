@@ -24,8 +24,10 @@ export interface TimelineEntry {
   organization: string
   /** First year of the entry. Omit when unknown. */
   start?: number
-  /** Last year of the entry. Omit when unknown. */
+  /** Last year of the entry. Omit when unknown or ongoing. */
   end?: number
+  /** Still running: shown as "2024–present". */
+  ongoing?: boolean
   /** Optional URL, e.g. a course page or event listing. */
   link?: string
   /**
@@ -72,11 +74,15 @@ export function formatPublicationDate(
   })
 }
 
-/** Formats an entry's years as a period label, e.g. "2015–2017". */
-export function formatPeriod({
-  start,
-  end,
-}: Pick<TimelineEntry, 'start' | 'end'>): string {
+/**
+ * Formats an entry's years as a period label, e.g. "2015–2017", or
+ * "2024–present" for an ongoing entry (`presentLabel` is the localized word).
+ */
+export function formatPeriod(
+  { start, end, ongoing }: Pick<TimelineEntry, 'start' | 'end' | 'ongoing'>,
+  presentLabel = 'present'
+): string {
+  if (ongoing && start) return `${start}–${presentLabel}`
   if (start && end) return start === end ? `${end}` : `${start}–${end}`
   return `${start ?? end ?? '—'}`
 }
@@ -107,6 +113,17 @@ export const publicationsList: Publication[] = [
 
 /** Reverse-chronological; entries without dates are listed last. */
 export const experienceList: TimelineEntry[] = [
+  {
+    slug: 'freelance-creative-technologist',
+    role: 'Freelance Creative Technologist',
+    organization: 'Independent practice',
+    es: {
+      role: 'Creative Technologist freelance',
+      organization: 'Práctica independiente',
+    },
+    start: 2024,
+    ongoing: true,
+  },
   {
     slug: 'plan-a-engineering',
     role: 'Senior Frontend Developer · Frontend Technical Lead · Engineering Manager',
@@ -175,6 +192,15 @@ export const experienceList: TimelineEntry[] = [
 
 /** Reverse-chronological; entries without dates are listed last. */
 export const trainingList: TimelineEntry[] = [
+  {
+    slug: 'evc-ontology-of-language',
+    role: 'Ontology of Language',
+    organization: 'Escuela para la Vida Consciente (EVC)',
+    es: { role: 'Ontología del lenguaje' },
+    start: 2025,
+    ongoing: true,
+    link: 'https://ondinapilca.com/escuela-para-la-vida/',
+  },
   {
     slug: 'visual-noise-school-of-machines',
     role: 'Visualizing Noise: Creating Beyond Sight',
@@ -263,6 +289,24 @@ export const trainingList: TimelineEntry[] = [
     ],
   },
   {
+    slug: 'isbbc17-valencia',
+    role: 'Third International School on Biomolecular and Biocellular Computing (ISBBC17)',
+    organization: 'Universitat Politècnica de València',
+    start: 2017,
+    end: 2017,
+    // Web Archive copy of the school's talks-and-slides page.
+    link: 'https://web.archive.org/web/20260310163052/https://redbiocom.webs.upv.es/index.php/isbbc17-talks-and-slides/',
+  },
+  {
+    slug: 'iscte-erasmus',
+    role: 'Erasmus Exchange, Computer Science and Engineering',
+    organization: 'Iscte – Instituto Universitário de Lisboa',
+    es: { role: 'Intercambio Erasmus, Ingeniería Informática' },
+    start: 2014,
+    end: 2014,
+    link: 'https://iscte-iul.pt/study/degree/9119',
+  },
+  {
     slug: 'uc3m-computer-science',
     role: "Bachelor's Degree in Computer Science and Engineering",
     organization: 'Universidad Carlos III de Madrid',
@@ -282,6 +326,7 @@ export const residenciesList: TimelineEntry[] = [
     organization: 'CCCBerlin × A MAZE',
     start: 2026,
     end: 2026,
+    link: '/project/sing-or-sink/',
   },
   {
     slug: 'art-space-in-exile-hotel-continental',
@@ -290,5 +335,6 @@ export const residenciesList: TimelineEntry[] = [
     organization: 'Art Space in Exile · Hotel Continental',
     start: 2026,
     end: 2026,
+    link: '/project/the-post-human-shop/',
   },
 ]

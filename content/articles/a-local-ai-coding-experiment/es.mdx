@@ -1,0 +1,271 @@
+---
+title: Un experimento de programación con IA en local
+date: '2026-09-29'
+summary: "Configuración de un entorno local de programación con IA usando Ollama, Qwen3 14B, Cline y VS Code: qué funcionó, qué no, y por qué el agente importó tanto como el modelo."
+status: published
+seo:
+  title: Un experimento de programación con IA en local | Bitácora | Ramses Salas
+  description: "Configuración de un entorno local de programación con IA usando Ollama, Qwen3 14B, Cline y VS Code: qué funcionó, qué no, y por qué el agente importó tanto como el modelo."
+---
+
+Llevaba un tiempo pensando en mi uso de las herramientas de programación con IA. No solo en si eran útiles, sino en qué estaba consumiendo realmente al usarlas. ¿Cuánto cómputo implicaban? ¿Dónde ocurría? ¿Y en qué momento le estaba pidiendo trabajo a un sistema simplemente porque era posible pedirlo?
+
+Estas preguntas se volvieron más difíciles de ignorar cuando empecé a usar [Warp](https://www.warp.dev/) de nuevo después de un tiempo. Mientras tanto, los precios habían cambiado, y en una sola sesión tuve que recargar créditos tres veces.
+
+Tres recargas en una sola sesión son una forma bastante directa de enterarse de cuánto estás pidiendo. El cómputo dejó de ser algo abstracto y se convirtió en una cifra. Además, se acumulaba rápido, por la forma en que funcionan estas herramientas: leen repositorios, generan código, buscan en proyectos, modifican archivos, ejecutan comandos y repiten el proceso hasta que algo funciona. Cada uno de esos pasos es una petición a un modelo que corre en otro lugar.
+
+Hasta entonces me había fijado sobre todo en los resultados. Ahora tenía curiosidad por los recursos detrás de ellos, y por cuánto de ese trabajo podía correr en mi propia máquina. Esa curiosidad se convirtió en un experimento con modelos locales y agentes de programación.
+
+## Hardware
+
+Los experimentos corren en una laptop con Windows 11 y:
+
+| Componente       | Detalles                                 |
+| ---------------- | ---------------------------------------- |
+| CPU              | 12th Gen Intel Core i7 12800H            |
+| RAM              | 64 GB DDR5 4800 (2 × Micron 32 GB)       |
+| GPU              | NVIDIA GeForce RTX 3070 Ti Laptop GPU    |
+| VRAM             | 8 GB                                     |
+| Driver de NVIDIA | 596.21                                   |
+| CUDA             | 13.2                                     |
+
+La idea era trabajar en modo _local first_: empezar desde esta máquina y recurrir a algo más grande solo cuando hiciera falta.
+
+## Construir la primera configuración
+
+La arquitectura inicial era algo así:
+
+<Flow
+  title="primera configuración"
+  steps={['Terminal', 'Agente de programación con IA', 'Ollama', 'Modelo local', 'GPU local']}
+/>
+
+Al principio, esto me parecía un solo sistema. Cuando empecé a probarlo, tuvo más sentido tratarlo como varios sistemas conectados entre sí, y una de las primeras cosas que quería entender era de dónde venían las capacidades del conjunto.
+
+- **Terminal:** el entorno donde se ejecutan el proyecto y el agente.
+- **Agente de programación con IA:** se sitúa entre el modelo y los recursos con los que este necesita interactuar. Gestiona la interacción con el modelo, pone herramientas a su disposición, ejecuta las llamadas a herramientas y le devuelve los resultados.
+- **Ollama:** el entorno de ejecución local que hace que el modelo esté disponible.
+- **Modelo local:** genera las respuestas, pero no tiene acceso automático a mis archivos ni a mi terminal.
+
+## Probar distintos modelos locales
+
+Antes de decidirme por un modelo para los experimentos principales, probé varios. No se trataba de encontrar el mejor modelo, sino uno que equilibrara el rendimiento con los límites del hardware. Quería hacerme una idea de qué cambiaba al cambiar el modelo y mantener igual el resto de la configuración.
+
+En Ollama, cambiar de modelo es un comando cada vez. Estos son los que probé:
+
+```bash title="descargar los modelos"
+ollama pull qwen2.5-coder:7b   # 4.7 GB
+ollama pull gemma4:26b         # 16–19 GB
+ollama pull devstral           # 24B, 14 GB
+ollama pull qwen3:14b          # 9.3 GB
+
+# hablar con un modelo directamente en la terminal
+ollama run qwen3:14b
+
+# ver qué modelos están cargados y cuánto corre en GPU o CPU
+ollama ps
+```
+
+Con 8 GB de VRAM, solo los modelos más pequeños caben en la GPU. Los más grandes se reparten entre la GPU y la memoria del sistema, y `ollama ps` muestra ese reparto como porcentaje.
+
+### Qwen2.5 Coder 7B
+
+_Qwen2.5 Coder 7B_ fue el primer punto de referencia útil.
+
+Corre por completo en la GPU de la laptop y resuelve la generación de código sencilla. Para tareas pequeñas, era suficiente.
+
+Los problemas aparecieron cuando la tarea se volvía más compleja. Podía producir código plausible y al mismo tiempo cometer errores técnicos concretos, sobre todo cuando la tarea tenía varias etapas, requería cambios en distintas partes del repositorio o venía con varias restricciones.
+
+Eso me dio pronto una distinción que siguió siendo útil durante el resto del experimento:
+
+> Generar código ≠ funcionar de forma fiable en un proyecto real
+
+### Gemma 4 26B
+
+_Gemma 4 26B_ dio mejores resultados en algunas tareas directas de programación. Escribía lógica correcta en TypeScript y, en general, daba sugerencias concisas.
+
+El comportamiento más interesante apareció cuando lo usé a través del agente de programación que tenía entonces, [OpenCode](https://opencode.ai/) (más sobre eso abajo). El modelo intentaba una y otra vez usar herramientas que no estaban disponibles en la sesión. Intentaba una acción, no encontraba lo que esperaba y volvía a probar. Eso hacía difícil evaluar el modelo por sí solo.
+
+_¿Estaba fallando el modelo, o el entorno le estaba dando las herramientas equivocadas? Desde fuera, las dos cosas se veían exactamente igual._
+
+### Devstral
+
+También probé _Devstral_, un modelo pensado específicamente para tareas de programación agéntica. Funcionó bien en tareas directas de programación, pero a través del agente se topó con el mismo muro que Gemma: seguía buscando herramientas que la sesión no tenía.
+
+Dos modelos distintos, el mismo fallo. Eso apuntaba lejos de los modelos y hacia la configuración que los rodeaba.
+
+### Qwen3 14B
+
+_Qwen3 14B_ fue el primer modelo que logré hacer funcionar de principio a fin, así que se convirtió en el principal.
+
+Una prueba útil fue saltarme por completo el agente de programación y hablar con el modelo a través de la API de Ollama compatible con OpenAI. Le di explícitamente la definición de una herramienta y le pedí que la usara. Una petición de este tipo:
+
+```json title="tool-test.json"
+{
+  "model": "qwen3:14b",
+  "messages": [
+    { "role": "user", "content": "Read the file package.json" }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "description": "Read a file from the repository",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string" }
+          },
+          "required": ["path"]
+        }
+      }
+    }
+  ]
+}
+```
+
+```powershell title="enviarla a ollama"
+curl.exe http://localhost:11434/v1/chat/completions `
+  -H "Content-Type: application/json" `
+  -d "@tool-test.json"
+```
+
+El modelo no lee el archivo por sí mismo. Si entiende la herramienta, responde con una petición para llamarla; ejecutarla es trabajo del sistema que rodea al modelo.
+
+_Devolvió una llamada a herramienta válida._ Esta es la respuesta al volver a ejecutarla mientras escribía esto:
+
+```json title="respuesta, recortada"
+"message": {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+    {
+      "id": "call_bxep7k31",
+      "type": "function",
+      "function": {
+        "name": "read_file",
+        "arguments": "{\"path\":\"package.json\"}"
+      }
+    }
+  ]
+},
+"finish_reason": "tool_calls"
+```
+
+Así que el modelo podía manejar herramientas cuando se las daban directamente. Eso hizo que la capa del agente fuera lo siguiente que revisar.
+
+## Probar distintos agentes
+
+### OpenCode
+
+OpenCode se comunica con Ollama a través de una API compatible con OpenAI, lo que le permite usar el modelo local sin el servicio de OpenAI.
+
+La configuración prevista era:
+
+<Flow
+  title="opencode → ollama"
+  steps={['OpenCode', 'API compatible con OpenAI', 'Ollama', 'Qwen3 14B', 'GPU local']}
+/>
+
+La conexión en sí funcionaba. El problema apareció cuando empecé a mirar qué podía hacer el modelo dentro de la sesión.
+
+La configuración incluía las herramientas del sistema de archivos que el agente iba a necesitar, pero la sesión del modelo no las recibía de forma consistente. Comparadas lado a lado, una sesión se veía así:
+
+| Herramienta | En la configuración | En la sesión |
+| ----------- | :-----------------: | :----------: |
+| `read`      |          ✓          |      —       |
+| `glob`      |          ✓          |      —       |
+| `grep`      |          ✓          |      —       |
+| `edit`      |          ✓          |      —       |
+| `bash`      |          ✓          |      —       |
+| `write`     |          ✓          |      ✓       |
+| `task`      |          ✓          |      ✓       |
+| `todowrite` |          —          |      ✓       |
+| `webfetch`  |          —          |      ✓       |
+
+El modelo intentaba explorar el repositorio, pero las herramientas que necesitaba no estaban. Qwen3 fue el tercer modelo en toparse con las mismas herramientas ausentes, después de Gemma y Devstral. Esta vez, sin embargo, sabía que el modelo podía manejar herramientas y que la conexión con la API funcionaba. Así que, en lugar de concluir que el modelo no era lo bastante capaz, pude situar el problema en algún punto de la integración entre el agente y el modelo.
+
+Eso cambió mi manera de abordar el experimento. Empecé a pensar en lo que el sistema puede hacer como algo más cercano a:
+
+<Flow
+  title="capacidad efectiva"
+  variant="sum"
+  steps={['Modelo', 'API', 'Framework del agente', 'Definiciones de herramientas', 'Serialización de herramientas', 'Permisos', 'Entorno']}
+/>
+
+### Cline
+
+Como no logré que OpenCode funcionara como esperaba, cambié de enfoque.
+
+Di con [Cline](https://cline.bot/), una extensión para [VS Code](https://code.visualstudio.com/). Tenía sentido para la siguiente etapa porque VS Code ya es donde hago la mayor parte de mi desarrollo. En lugar de añadir otro entorno, podía conectar el modelo local al que ya uso para trabajar.
+
+La conexión con Ollama se hace en los ajustes de Cline. Con Ollama en su puerto por defecto, solo hace falta indicar el proveedor y el modelo:
+
+![Configuración de la API de Cline en VS Code, con Ollama como proveedor y qwen3:14b como modelo](/journal/a-local-ai-coding-experiment/cline-settings.png)
+
+La configuración resultante fue:
+
+<Flow
+  title="cline → ollama"
+  steps={['VS Code', 'Cline', 'localhost:11434', 'Ollama', 'Qwen3 14B']}
+/>
+
+La primera prueba de integración fue un prompt deliberadamente trivial, solo para confirmar que un mensaje podía ir de Cline al modelo y volver:
+
+```text title="prompt"
+Reply with exactly:
+
+LOCAL CLINE + OLLAMA OK
+```
+
+```text title="respuesta"
+LOCAL CLINE + OLLAMA OK
+```
+
+El flujo de trabajo local básico funcionaba. El siguiente paso era dejar de probar ejemplos aislados y dejar que el agente trabajara en un repositorio real.
+
+## Probar lo que el agente puede hacer
+
+El repositorio que uso para estos experimentos es el de este portafolio. Mezcla código de aplicación, contenido de proyectos y material de apoyo. Está hecho con React, TypeScript, Three.js, React Three Fiber, GSAP, TailwindCSS, MDX, Vite, pnpm y react-i18next, y se despliega en Netlify.
+
+Eso lo acerca más al trabajo real que un ejercicio artificial: tiene su propia estructura, dependencias y convenciones que el agente necesita entender antes de cambiar nada. También implica tener cuidado con los permisos y el estado del repositorio.
+
+Las primeras pruebas fueron deliberadamente simples:
+
+| Capacidad                  | Superada |
+| -------------------------- | :------: |
+| Leer archivos              |    ✓     |
+| Buscar en el código        |    ✓     |
+| Editar archivos            |    ✓     |
+| Leer tras una modificación |    ✓     |
+| Ejecutar un comando shell  |    ✓     |
+
+Con estas pruebas, la pregunta pasó de si _el modelo puede generar código_ a si _el agente puede trabajar dentro de un entorno de desarrollo_.
+
+Por el camino, algunas de las respuestas de razonamiento del modelo resultaron interesantes por sí mismas. Volveré a ellas en una próxima entrada. Por ahora, las pruebas muestran que la interacción básica con las herramientas funciona, que no es lo mismo que ser usable.
+
+## Lo que establecieron los primeros experimentos
+
+En este punto tenía una base que funcionaba: Cline y Qwen3 14B, corriendo en la laptop, capaces de leer, buscar y editar archivos en el repositorio y de ejecutar comandos shell.
+
+Lo más útil que aprendí al montarla es probablemente esto: empecé el experimento pensando sobre todo en modelos locales, y terminé descubriendo cuánto depende de todo el sistema que rodea al modelo.
+
+La configuración funcionaba, pero en la práctica no era realmente usable. El modelo a menudo tardaba tanto en responder o en realizar una acción que, en su estado actual, no lo usaría para el trabajo diario.
+
+Lamentablemente, no puedo decir exactamente cuánto tardaba. Cline no guarda un registro del tiempo dedicado a cada tarea, así que lo que tengo de esta etapa son impresiones, no mediciones. Tampoco quiero adivinar dónde se va ese tiempo. Podría ser el modelo, la cantidad de contexto que se procesa, la interacción con las herramientas o el hardware. Averiguarlo significa medirlo bien, y ese es el siguiente paso.
+
+_Actualización: Cline sí guarda ese registro. Encontré los logs de la sesión más tarde, y los tiempos están en [No de la manera en que lo hacen los humanos](/es/journal/not-in-the-way-humans-do/)._
+
+## Local first, no solo local
+
+La configuración también me da una forma práctica de comprobar cuánta inferencia puede manejar mi propia máquina. Los límites probables son el tamaño de la ventana de contexto, la VRAM y el rendimiento en tokens. No se trata de fingir que mi hardware puede hacerlo todo, sino de empezar con lo que ya está disponible y averiguar dónde deja de ser suficiente.
+
+El proceso es, más o menos:
+
+<Flow
+  title="proceso"
+  steps={['Probar en local', 'Medir tiempos de respuesta y precisión', 'Entender la limitación', 'Decidir si hace falta escalar', 'Usar cómputo externo cuando realmente ayude']}
+/>
+
+Eso podría significar un modelo local más grande, tiempo de GPU alquilado o un modelo en la nube. El objetivo no es ejecutarlo todo en local. Es entender dónde hace falta realmente el cómputo, y saber cuánto estoy usando.

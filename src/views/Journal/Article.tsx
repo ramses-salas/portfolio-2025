@@ -1,5 +1,5 @@
-import { isValidElement, useLayoutEffect, useRef } from 'react'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import gsap from 'gsap'
@@ -14,19 +14,14 @@ import { useLocale } from '../../i18n/useLocale'
 import { useDocumentHead } from '../../i18n/useDocumentHead'
 import { formatFlexibleDate } from '../../utils/date'
 import { handleScrambleHover } from '../../utils/scrambleText'
+import { textOf } from '../../utils/textOf'
+import { Code, CodeFigure, CodePre } from '../../components/CodeBlock'
+import { Flow } from '../../components/Flow'
+import { TimeChart } from '../../components/TimeChart'
 import { ArticleNav } from './ArticleNav'
 
 type Children = { children?: ReactNode }
 type ScrollToTop = (y: number, options?: { immediate?: boolean }) => void
-
-/** Plain text of rendered MDX, which may contain nested emphasis or code. */
-function textOf(node: ReactNode): string {
-  if (Array.isArray(node)) return node.map(textOf).join('')
-  if (isValidElement<Children>(node)) return textOf(node.props.children)
-  return typeof node === 'string' || typeof node === 'number'
-    ? String(node)
-    : ''
-}
 
 /** URL-friendly id for a heading: "Ámbito local" becomes "ambito-local". */
 function headingId(children: ReactNode): string {
@@ -42,41 +37,81 @@ function headingId(children: ReactNode): string {
 const articleComponents: MDXComponents = {
   ...mdxComponents,
   h2: ({ children }: Children) => (
+    // Syne SemiBold, lowercase. The 01, 02... index comes from a CSS counter
+    // in App.css (.article-body h2::before).
     <h2
       id={headingId(children)}
-      className="mt-10 mb-4 text-2xl font-semibold text-white"
+      className="font-syne-variable mt-12 mb-4 text-2xl font-semibold text-gray-200 lowercase lg:text-3xl"
     >
       {children}
     </h2>
   ),
   h3: ({ children }: Children) => (
-    <h3 className="mt-8 mb-3 text-xl font-semibold text-white">{children}</h3>
+    // Syne Medium, small uppercase with wide tracking: a sub-level of the h2.
+    <h3 className="font-syne-variable mt-8 mb-3 text-xs font-medium tracking-[0.16em] text-gray-300 uppercase">
+      {children}
+    </h3>
   ),
   p: ({ children }: Children) => (
-    <p className="mb-4 text-base leading-relaxed font-[100]">{children}</p>
+    <p className="mb-4 text-base leading-relaxed">{children}</p>
   ),
-  pre: ({ children }: Children) => (
-    <pre className="mb-4 overflow-x-auto bg-white/5 p-4 text-sm">
+  Flow,
+  TimeChart,
+  // A short pull-out line, e.g. an observation set apart from the prose.
+  blockquote: ({ children }: Children) => (
+    <blockquote className="mb-6 border-l border-white/30 pl-6 text-xl text-gray-300 [&>p]:mb-0">
       {children}
-    </pre>
+    </blockquote>
   ),
-  code: ({ children }: Children) => (
-    <code className="font-mono text-sm">{children}</code>
+  // Plain Markdown images, e.g. screenshots. Unlike <Image>, no WebGL
+  // shader, so interface text stays legible. Shown at natural size, muted
+  // into the page (grayscale, slightly transparent) until hovered.
+  // Not mix-blend-mode: the scroll animations isolate it from the page.
+  img: ({ src, alt }: ComponentProps<'img'>) => (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      className="mx-auto my-8 block h-auto max-w-full border border-white/10 opacity-80 grayscale transition duration-500 hover:opacity-100 hover:grayscale-0"
+    />
   ),
+  figure: CodeFigure,
+  pre: CodePre,
+  code: Code,
   ul: ({ children }: Children) => (
     <ul className="mb-5 ml-10 list-disc">{children}</ul>
   ),
-  table: ({ children }: Children) => (
-    <table className="mb-4 border-collapse overflow-x-auto border border-gray-700">
-      <thead className="bg-gray-800">
-        <tr>
-          <th className="px-4 py-2 text-left text-white">Header 1</th>
-          <th className="px-4 py-2 text-left text-white">Header 2</th>
-        </tr>
-      </thead>
-      <tbody>{children}</tbody>
-    </table>
+  ol: ({ children }: Children) => (
+    <ol className="mb-5 ml-10 list-decimal">{children}</ol>
   ),
+  // Markdown tables (remark-gfm). The wrapper scrolls on narrow screens.
+  table: ({ children }: Children) => (
+    <div className="mb-6 overflow-x-auto">
+      <table className="w-full border-collapse text-sm">{children}</table>
+    </div>
+  ),
+  th: ({ children, style }: ComponentProps<'th'>) => (
+    <th
+      style={style}
+      className="font-pp-neue-montreal border-b border-white/20 px-4 py-2 text-left text-xs font-normal tracking-wide text-gray-500 uppercase"
+    >
+      {children}
+    </th>
+  ),
+  td: ({ children, style }: ComponentProps<'td'>) => {
+    // ✓ and — read as yes / no marks, in the code theme's green and a grey.
+    const mark = textOf(children).trim()
+    const markClass =
+      mark === '✓' ? 'text-[#72f088]' : mark === '—' ? 'text-gray-600' : ''
+    return (
+      <td
+        style={style}
+        className={`border-b border-white/10 px-4 py-2 ${markClass}`}
+      >
+        {children}
+      </td>
+    )
+  },
 }
 
 export function Article() {
@@ -143,7 +178,7 @@ export function Article() {
         <span className="article-heading font-pp-neue-montreal text-xs tracking-wide text-gray-600 uppercase">
           {formatFlexibleDate(frontmatter.date, intlLocale(locale))}
         </span>
-        <h1 className="article-heading font-syne text-stroke-gray-300 text-stroke-1 text-4xl text-transparent lg:text-5xl">
+        <h1 className="article-heading font-syne text-4xl text-white lg:text-5xl">
           {frontmatter.title}
         </h1>
         <p className="article-heading text-xl whitespace-pre-line text-gray-400 italic">

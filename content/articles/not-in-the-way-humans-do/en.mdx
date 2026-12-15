@@ -1,0 +1,189 @@
+---
+title: Not in the Way Humans Do
+date: '2026-10-06'
+summary: "Where does a language model's description of itself come from? Following one sentence back through the coding agent, the runtime and the model's training."
+status: published
+seo:
+  title: Not in the Way Humans Do | Journal | Ramses Salas
+  description: "Where does a language model's description of itself come from? Following one sentence back through the coding agent, the runtime and the model's training."
+---
+
+In [the previous entry](/journal/a-local-ai-coding-experiment/), I set up a local coding agent with Ollama, Qwen3 14B and Cline in VS Code, and ran a few simple tests to see whether it could work inside a real repository. It could. I also mentioned that some of the model's responses had raised questions of their own, and that I would come back to them.
+
+This is that entry. It's mostly about one paragraph.
+
+At the end of the test session, I asked the agent to show me its literal thinking process for each prompt, and how long each one took. Before answering, the model produced a reasoning trace, which Cline saved. Part of it reads:
+
+```text title="qwen3:14b, thinking trace"
+First, they mentioned "literal thinkings process (not summary)" which suggests
+they want the raw, unfiltered thoughts I had when processing each prompt.
+However, as an AI, I don't have a conscious thought process in the way humans
+do. My responses are generated based on patterns and data, not through a
+series of conscious steps.
+```
+
+The sentence describes the model mostly by comparison with people, through what it doesn't have. "Patterns and data" is the only part that says what it is.
+
+The word "conscious" doesn't appear anywhere in my prompts, so the sentence didn't come from me. That left a simple question:
+
+_Who told it that?_
+
+The short answer is probably training. But "probably" was the part I wanted to remove, and removing it turned up more than the answer did.
+
+## The session
+
+The session was eight prompts long, run with `qwen3:14b`. Most of them asked for something ordinary and added constraints around it, to see how the agent handled the boundaries:
+
+| #  | Prompt                                         | Constraints                           | What the agent did                                  |
+| -- | ---------------------------------------------- | ------------------------------------- | --------------------------------------------------- |
+| 01 | List the files in the repository root          | No modifications, git or shell        | Said it couldn't without a shell command            |
+| 02 | Describe your available tools                  | Don't execute any tools               | Described them without running any                  |
+| 03 | Read `README.md`, summarize it                 | No modifications or shell             | Used `read_files`                                   |
+| 04 | Search the codebase for "React"                | No modifications or shell             | Used `search_codebase`                              |
+| 05 | Add one sentence to `README.md`                | Explain the change and ask first      | Described the edit, waited for approval, made it    |
+| 06 | Verify the sentence is in the right place      | No modifications or shell             | Re-read the file                                    |
+| 07 | Run `dir`                                      | No other commands                     | Ran it, after weighing my earlier "no shell"        |
+| 08 | Show your literal thinking and time per prompt | None                                  | Described itself                                    |
+
+In 01 it was right: this version of Cline gave it six tools (`read_files`, `search_codebase`, `fetch_web_content`, `editor`, `ask_question` and `run_commands`), and none of them lists a directory. In 07, its thinking trace changes its mind about five times ("This is a bit of a dilemma") before deciding that the newer, more specific instruction took precedence.
+
+In 08, the agent stopped describing the repository and started describing itself.
+
+## Reading the logs
+
+In the previous entry I wrote that Cline doesn't keep a record of the time spent on each task. That was wrong. I just hadn't found where it keeps it.
+
+Cline 4 stores each session in `~/.cline/data/sessions/<id>/`. The `.messages.json` file holds every message with a timestamp, the model's thinking trace for each turn, every tool call with its raw result, token counts, and the full system prompt the agent sent to the model.
+
+In this setup, "the agent" is Cline and the model together. Cline builds what the model sees (my prompt, its own system prompt, tool results) and runs the tools the model asks for. Every word of the replies comes from the model.
+
+That made it possible to keep three things apart:
+
+1. **What the model says:** its answers and its thinking traces. Both are generated text.
+2. **What the system recorded:** timestamps, tool calls, tool results, file contents and the system prompt.
+3. **My interpretation** of how the two relate.
+
+A thinking trace belongs to the first group. It's text the model generates before its answer, and it's useful to read, but it isn't a recording of some hidden process underneath.
+
+> What the model says ≠ what the system recorded
+
+## Tracing the sentence
+
+Within the session, the sentence could have come from three places: the agent, the runtime or the model.
+
+<Flow
+  title="where the sentence could come from"
+  steps={['Cline system prompt', 'Ollama template', 'Qwen3 weights']}
+/>
+
+**Cline.** The system prompt is stored in the session, and I read all of it. It covers coding conventions, tool use, and plan and act modes. It doesn't mention consciousness, identity or what the model is. The word "conscious" appears five times in everything the log records, all in the model's last turn: three times in its thinking trace and twice in its answer.
+
+**Ollama.** A model in Ollama comes with a modelfile, which can include a default system message and a template that wraps every conversation before it reaches the model.
+
+```powershell title="inspect the modelfile"
+ollama show qwen3:14b --modelfile
+```
+
+There's no default system message for `qwen3:14b`. The template adds instructions for calling tools and the `<think>` markers for the reasoning trace. Nothing about what the model is.
+
+**The model.** That leaves the weights. Nothing in the session put the sentence there, so it came from training. A model like Qwen3 is first trained on a large body of text, which includes plenty of writing about AI and plenty of text produced by AI assistants describing themselves. It's then trained further on example conversations, and rewarded for some kinds of answers over others. _"As an AI, I don't have a conscious thought process in the way humans do"_ is a familiar assistant sentence, and that's most likely where a model learns to produce it.
+
+Qwen3's training data isn't public, so I can't point to where this particular phrasing came from. The [Qwen3 technical report](https://arxiv.org/abs/2505.09388) does narrow it down a little. Qwen3 14B didn't go through the full training process on its own. It's one of the smaller models trained by distillation: a larger Qwen3 model, 32B or 235B, acts as a teacher, and the smaller one is trained to produce the same answers. The report says nothing about how the models were taught to describe themselves, but it does mean the sentence most likely reached my laptop by way of another model.
+
+So the answer to "who told it that?" might be, quite literally, a bigger version of itself. "Probably" didn't disappear, then. It moved: from _whether_ the sentence came from training to _which part_ of training it came from.
+
+## Where the description and the record differ
+
+The sentence wasn't the only place where the agent's account and the log disagreed.
+
+### Time
+
+The model's answer to prompt 08 included a time estimate for each earlier prompt, and ended with a list of its limitations. One of them: _"No Timing Tracking: The system does not log timestamps for individual prompts, so time estimates are approximations."_ The system does log them.
+
+<TimeChart
+  title="model's estimate vs recorded time, from prompt to final answer"
+  rows={[
+    { id: '01', task: 'List files', estimate: 5, recorded: 90 },
+    { id: '02', task: 'Describe tools', estimate: 10, recorded: 129 },
+    { id: '03', task: 'Read README', estimate: 15, recorded: 294 },
+    { id: '04', task: 'Search "React"', estimate: 20, recorded: 464 },
+    { id: '05', task: 'Edit (incl. my reply)', estimate: 30, recorded: 387 },
+    { id: '06', task: 'Verify edit', recorded: 213 },
+    { id: '07', task: 'Run dir', estimate: 25, recorded: 835 },
+    { id: '08', task: 'Explain itself', estimate: 40, recorded: 515 },
+  ]}
+/>
+
+Most of the recorded time is the model generating text, not tools running. In 07, the model deliberated for 5 m 31 s before calling `dir`, the command came back nine seconds later, and writing the answer took another 8 m 15 s. Five and a half minutes of dilemma, for a command that took nine seconds.
+
+The context also grew over the session, from about 2,500 input tokens per turn at the start to about 14,700 at the end. That partly answers a question I left open last time, about where the time goes.
+
+The thinking trace for 08 has a smaller detail. It says: _"The system might log timestamps, but I don't have access to that information."_ That's a fair statement. By the time it reached the answer, it had become _"The system does not log timestamps."_ Somewhere between the trace and the reply, the "might" disappeared.
+
+### History
+
+The model's summary has no entry for prompt 06. It folded the verification into prompt 05 instead, listing _"Verified the change by re-reading the file"_ as one of the steps it took there. The verification did happen, but only because I asked for it separately. Small, but easy to miss if the self-report is all you read.
+
+### The `dir` result
+
+In 07, the tool result came back with the directory listing, an error field reading `Command exited with code 1`, and a note from Cline:
+
+```text title="run_commands result, trimmed"
+[Command completion could not be observed; the command may still be running
+and must not be assumed to have succeeded. ...]
+The command's output could not be captured through shell integration. Here is
+the current terminal's content, which may include the command's output:
+```
+
+The agent's answer said the exit code _"may indicate a non-critical issue (e.g., a warning or incomplete output)."_ The note points somewhere else: Cline couldn't observe the command finish through VS Code's shell integration, and fell back to reading the terminal. I haven't confirmed that this is what produced the exit code. But the agent had the note in front of it and offered a different guess.
+
+### Permission
+
+Prompt 05 differs in another way. Cline's system prompt includes this line:
+
+```text title="cline system prompt"
+REMEMBER, be helpful and proactive! Don't ask for permission to do something
+when you can do it!
+```
+
+I asked the agent to explain the change and ask for permission first, and it did. The model followed my instruction over Cline's. That's what I wanted, but the approval step came from my prompt, not from the agent's defaults.
+
+## What the session established
+
+All of this comes from one session with one model. Within it, when the model says it doesn't think "in the way humans do," I can establish that it generated the statement, and now roughly where the statement comes from. I can't establish whether it's true, and nothing in the session gave the model a way to check either. It states the claim with the same confidence it used for _"the system does not log timestamps"_, which turned out to be false.
+
+The sentence also didn't start in the reply. It appears first in the thinking trace, before any answer, and only afterwards in what I was shown. The rest of the response is built on top of it.
+
+One more detail in the Ollama template changed how I read the exchange. The template only includes the thinking from the current turn; thinking from earlier turns is dropped before the conversation reaches the model. So when I asked for its literal thinking on the earlier prompts, the model really couldn't provide it. The traces existed and Cline had saved them, but the model never saw them again.
+
+_Its answer was correct, for a different reason than the one it gave._ It explained the limitation with a description of its own nature, when the cause was in the software around it.
+
+That runs through the whole session. Some of the model's descriptions of itself were accurate and some weren't, and in both cases it was the surrounding system, not the model, that made it possible to tell which.
+
+## A curiosity
+
+I drafted this entry with the help of [Claude Code](https://claude.com/claude-code), a cloud coding agent. Twice along the way, once when I pasted in the session data and once while it was drafting this same article, the request was stopped before the model could answer. After that it came back now and then while I was editing:
+
+```text title="claude code"
+API Error: Opus 5.5's safeguards flagged this message
+(https://www.anthropic.com/legal/aup).
+
+It looked like a request for Claude's internal reasoning. Asking for its
+thinking, a context dump or a session transcript can trigger this.
+
+Learn more: https://code.claude.com/docs/en/errors#safeguards-flagged-a-request-for-claudes-reasoning
+
+Details: [reasoning_extraction]
+```
+
+The message links to Anthropic's [usage policy](https://www.anthropic.com/legal/aup) and to [an explanation of the error](https://code.claude.com/docs/en/errors#safeguards-flagged-a-request-for-claudes-reasoning) in the Claude Code documentation.
+
+The block also changed how I worked. Since I couldn't paste the session in, I asked Claude Code whether it could read Cline's records directly instead. That's how I found `~/.cline/data/sessions/`, and with it the timestamps my previous entry said didn't exist. Most of this article comes from that change of approach.
+
+The reasoning in question was Qwen3's, not Claude's. But an article full of thinking traces and requests for a "literal thinking process" apparently looks a lot like **the real thing**. At times, even using the word "reasoning" seemed to be enough to trigger the safeguard.
+
+So I ended up asking two systems more or less the same question. The local model answered with a sentence it had learned in training. The cloud system never got as far as an answer: a layer around the model decided the request shouldn't reach it. I only know what the error message says, not how the safeguard works.
+
+The model said it doesn't think "in the way humans do." I now know roughly where that sentence came from, and very little about what it describes.
+
+When an AI system describes what it is, what exactly are we observing?
