@@ -17,6 +17,7 @@ import { handleScrambleHover } from '../../utils/scrambleText'
 import { textOf } from '../../utils/textOf'
 import { Code, CodeFigure, CodePre } from '../../components/CodeBlock'
 import { Flow } from '../../components/Flow'
+import { TimeChart } from '../../components/TimeChart'
 import { ArticleNav } from './ArticleNav'
 
 type Children = { children?: ReactNode }
@@ -36,20 +37,26 @@ function headingId(children: ReactNode): string {
 const articleComponents: MDXComponents = {
   ...mdxComponents,
   h2: ({ children }: Children) => (
+    // Syne SemiBold, lowercase. The 01, 02... index comes from a CSS counter
+    // in App.css (.article-body h2::before).
     <h2
       id={headingId(children)}
-      className="mt-10 mb-4 text-2xl font-semibold text-white"
+      className="font-syne-variable mt-12 mb-4 text-2xl font-semibold text-gray-200 lowercase lg:text-3xl"
     >
       {children}
     </h2>
   ),
   h3: ({ children }: Children) => (
-    <h3 className="mt-8 mb-3 text-xl font-semibold text-white">{children}</h3>
+    // Syne Medium, small uppercase with wide tracking: a sub-level of the h2.
+    <h3 className="font-syne-variable mt-8 mb-3 text-xs font-medium tracking-[0.16em] text-gray-300 uppercase">
+      {children}
+    </h3>
   ),
   p: ({ children }: Children) => (
-    <p className="mb-4 text-base leading-relaxed font-[100]">{children}</p>
+    <p className="mb-4 text-base leading-relaxed">{children}</p>
   ),
   Flow,
+  TimeChart,
   // A short pull-out line, e.g. an observation set apart from the prose.
   blockquote: ({ children }: Children) => (
     <blockquote className="mb-6 border-l border-white/30 pl-6 text-xl text-gray-300 [&>p]:mb-0">
@@ -74,6 +81,9 @@ const articleComponents: MDXComponents = {
   ul: ({ children }: Children) => (
     <ul className="mb-5 ml-10 list-disc">{children}</ul>
   ),
+  ol: ({ children }: Children) => (
+    <ol className="mb-5 ml-10 list-decimal">{children}</ol>
+  ),
   // Markdown tables (remark-gfm). The wrapper scrolls on narrow screens.
   table: ({ children }: Children) => (
     <div className="mb-6 overflow-x-auto">
@@ -96,7 +106,7 @@ const articleComponents: MDXComponents = {
     return (
       <td
         style={style}
-        className={`border-b border-white/10 px-4 py-2 font-[100] ${markClass}`}
+        className={`border-b border-white/10 px-4 py-2 ${markClass}`}
       >
         {children}
       </td>
@@ -168,7 +178,7 @@ export function Article() {
         <span className="article-heading font-pp-neue-montreal text-xs tracking-wide text-gray-600 uppercase">
           {formatFlexibleDate(frontmatter.date, intlLocale(locale))}
         </span>
-        <h1 className="article-heading font-syne text-stroke-gray-300 text-stroke-1 text-4xl text-transparent lg:text-5xl">
+        <h1 className="article-heading font-syne text-4xl text-white lg:text-5xl">
           {frontmatter.title}
         </h1>
         <p className="article-heading text-xl text-gray-400 italic">

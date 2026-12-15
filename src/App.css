@@ -38,6 +38,14 @@
   src: url('/fonts/HelveticaNeueHeavy.otf');
 }
 
+/* Syne as a variable font (400-800), for weights other than the ExtraBold
+   display face above. From Google Fonts, SIL Open Font License. */
+@font-face {
+  font-family: 'Syne-Variable';
+  font-weight: 400 800;
+  src: url('/fonts/Syne-Variable.ttf') format('truetype');
+}
+
 @font-face {
   font-family: 'PP-Neue-Montreal';
   src: url('/fonts/PPNeueMontrealMono-Book.otf');
@@ -45,6 +53,7 @@
 
 @theme {
   --font-syne: Syne, 'san-serif';
+  --font-syne-variable: 'Syne-Variable', 'san-serif';
   --font-ark-es: 'ARK-ES', 'san-serif';
   --font-ark-es-dense: 'ARK-ES-Dense', 'san-serif';
   --font-helvetica-neue: 'Helvetica-Neue', 'san-serif';
@@ -252,4 +261,53 @@
 .code-block [data-highlighted-line] {
   background: rgb(255 255 255 / 0.06);
   box-shadow: inset 2px 0 0 rgb(255 255 255 / 0.4);
+}
+
+/* Journal articles: number the h2 sections (01, 02...) with a mono index.
+   A counter in a pseudo-element stays out of the heading's text, which the
+   section nav reads for its labels. */
+.article-body {
+  counter-reset: article-section;
+}
+
+.article-body h2 {
+  counter-increment: article-section;
+}
+
+.article-body h2::before {
+  content: counter(article-section, decimal-leading-zero);
+  margin-right: 0.9em;
+  font-family: var(--font-pp-neue-montreal);
+  font-size: 0.75rem;
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  vertical-align: 0.35em;
+  color: var(--color-gray-500);
+}
+
+/* "Show the numbers" under journal charts: the table slides open. Browsers
+   without ::details-content just open it instantly. */
+.chart-numbers {
+  interpolate-size: allow-keywords;
+}
+
+.chart-numbers::details-content {
+  block-size: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    block-size 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease,
+    content-visibility 0.45s allow-discrete;
+}
+
+.chart-numbers[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-numbers::details-content {
+    transition: none;
+  }
 }

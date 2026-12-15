@@ -71,7 +71,19 @@
     "backLink": "← journal",
     "sections": "Sections",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "chart": {
+      "estimated": "estimated",
+      "recorded": "recorded",
+      "recordedSame": "recorded for the same {{count}} prompts",
+      "longer": "about {{ratio}}× longer",
+      "estimate": "Model's estimate",
+      "recordedLabel": "Recorded",
+      "task": "Task",
+      "estimateCol": "Estimate",
+      "showNumbers": "Show the numbers",
+      "aria": "Model's estimate against recorded time for {{count}} prompts. In total, {{estimated}} estimated and {{recorded}} recorded."
+    }
   },
   "about": {
     "portraitAlt": "Portrait of Ramses Salas",

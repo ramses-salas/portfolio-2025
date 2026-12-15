@@ -71,7 +71,19 @@
     "backLink": "← bitácora",
     "sections": "Secciones",
     "copy": "Copiar",
-    "copied": "Copiado"
+    "copied": "Copiado",
+    "chart": {
+      "estimated": "estimado",
+      "recorded": "registrado",
+      "recordedSame": "registrado para los mismos {{count}} prompts",
+      "longer": "unas {{ratio}} veces más",
+      "estimate": "Estimación del modelo",
+      "recordedLabel": "Registrado",
+      "task": "Tarea",
+      "estimateCol": "Estimación",
+      "showNumbers": "Ver los números",
+      "aria": "Estimación del modelo frente al tiempo registrado para {{count}} prompts. En total, {{estimated}} estimado y {{recorded}} registrado."
+    }
   },
   "about": {
     "portraitAlt": "Retrato de Ramses Salas",

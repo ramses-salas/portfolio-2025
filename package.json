@@ -21,6 +21,7 @@
     "@react-three/postprocessing": "^3.0.4",
     "@tailwindcss/vite": "^4.1.11",
     "@types/three": "^0.178.0",
+    "chart.js": "^4.6.3",
     "colormap": "^2.3.2",
     "gsap": "^3.13.0",
     "i18next": "^26.4.2",
