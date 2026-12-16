@@ -92,10 +92,15 @@ export function ArticleNav() {
               data-cursor-text="JUMP"
               onClick={(e) => handleClick(e, id)}
               onMouseEnter={handleScrambleHover}
-              className={`block transition-colors duration-300 hover:text-white ${
+              className={`flex gap-3 transition-colors duration-300 hover:text-white ${
                 index === active ? 'text-white' : 'text-gray-500'
               }`}
             >
+              {/* Same 01, 02... as the headings. Hidden from screen readers,
+                  which already announce the position in the <ol>. */}
+              <span aria-hidden className="shrink-0 text-gray-600 tabular-nums">
+                {String(index + 1).padStart(2, '0')}
+              </span>
               <span data-scramble={label}>{label}</span>
             </a>
           </li>
