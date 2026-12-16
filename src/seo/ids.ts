@@ -17,3 +17,10 @@ export const projectFilmId = (slug: string) =>
 
 /** An event listed on the events page (language-independent). */
 export const eventId = (slug: string) => `${SITE_URL}/events/#${slug}`
+
+/** A journal article (language-independent). */
+export const articleId = (slug: string) =>
+  `${SITE_URL}/journal/${slug}/#article`
+
+/** The site-wide WebSite node in `index.html`. */
+export const WEBSITE_ID = `${SITE_URL}/#website`

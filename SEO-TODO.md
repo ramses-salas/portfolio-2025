@@ -56,7 +56,7 @@ Effort: **S** < 1 h · **M** a few hours · **L** a day or more
 - [ ] **L** Speed up first content: the preloader waits for WebGL assets before showing the page. Consider showing content first and loading the effects after
 - [ ] **M** Split the main JavaScript bundle (Vite warns about large chunks): load Three.js / R3F parts lazily
 - [ ] **M** Real 404 page: unknown URLs currently return the home page with status 200 (Netlify SPA fallback), which Google treats as soft 404s
-- [ ] **S** `BlogPosting` JSON-LD for journal articles (author, date, headline)
+- [x] **S** `BlogPosting` JSON-LD for journal articles (author, date, headline), in `src/seo/articleJsonLd.ts`
 
 ## 7. Optional structured data (low priority)
 

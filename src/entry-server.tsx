@@ -22,6 +22,7 @@ import {
 } from './config/events'
 import { eventJsonLd } from './seo/eventsJsonLd'
 import { projectPageJsonLd } from './seo/projectJsonLd'
+import { articlePageJsonLd } from './seo/articleJsonLd'
 
 /** `route` is the unprefixed path (`/about`); `locale` picks the language. */
 export function render(route: string, locale: Locale): string {
@@ -49,7 +50,8 @@ export function render(route: string, locale: Locale): string {
  * Page-specific JSON-LD nodes for `route`, beyond the site-wide Person and
  * WebSite graph in `index.html`. Each page only describes what it shows:
  * the events page lists every event, the home page only the latest ones, a
- * project page its work and the events it was shown at.
+ * project page its work and the events it was shown at, a journal article
+ * itself.
  * Which events are latest is decided at build time, so a deploy refreshes it.
  */
 export function structuredData(
@@ -58,6 +60,8 @@ export function structuredData(
 ): Record<string, unknown>[] {
   const project = route.match(/^\/project\/([^/]+)$/)
   if (project) return projectPageJsonLd(project[1], locale)
+  const article = route.match(/^\/journal\/([^/]+)$/)
+  if (article) return articlePageJsonLd(article[1], locale)
   switch (route) {
     case '/events':
       return [...getUpcomingEvents(), ...getPastEvents()].map(eventJsonLd)
