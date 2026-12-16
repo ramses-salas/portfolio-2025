@@ -28,7 +28,7 @@ La palabra "conscious" no aparece en ninguno de mis prompts, así que la frase n
 
 _¿Quién se lo dijo?_
 
-La respuesta corta es: probablemente el entrenamiento. Pero el "probablemente" era justo lo que quería quitar, y quitarlo dio para más que la respuesta.
+La respuesta corta es: probablemente el entrenamiento. Pero el "probablemente" era justo lo que quería quitar.
 
 ## La sesión
 
@@ -156,13 +156,13 @@ Además, la frase no empezó en la respuesta. Aparece primero en la traza de raz
 
 Un detalle más de la plantilla de Ollama cambió cómo leía el intercambio. La plantilla solo incluye el razonamiento del turno actual; el de los turnos anteriores se descarta antes de que la conversación llegue al modelo. Así que cuando le pedí su pensamiento literal sobre los prompts anteriores, el modelo realmente no podía dármelo. Las trazas existían y Cline las había guardado, pero el modelo nunca las volvió a ver.
 
-_Su respuesta era correcta, pero por una razón distinta a la que dio._ Explicó la limitación con una descripción de su propia naturaleza, cuando la causa estaba en el software que lo rodeaba.
+Su respuesta era correcta, pero por una razón distinta a la que dio. Explicó la limitación con una descripción de su propia naturaleza, cuando la causa estaba en el software que lo rodeaba.
 
 Eso atraviesa toda la sesión. Algunas de las descripciones que el modelo hizo de sí mismo eran correctas y otras no, y en ambos casos fue el sistema alrededor, no el modelo, lo que permitió distinguir cuáles.
 
 ## Una curiosidad
 
-Escribí esta entrada con ayuda de [Claude Code](https://claude.com/claude-code), un agente de programación en la nube. Dos veces por el camino, una cuando pegué los datos de la sesión y otra mientras redactaba este mismo artículo, la petición se detuvo antes de que el modelo pudiera responder. Después volvió a pasar de vez en cuando mientras editaba:
+Escribí esta entrada con ayuda de [Claude Code](https://claude.com/claude-code), un agente de programación que se ejecuta en mi laptop y envía cada petición a los modelos de Anthropic en la nube. Dos veces por el camino, una cuando pegué los datos de la sesión y otra mientras redactaba este mismo artículo, la petición se detuvo antes de que el modelo pudiera responder. Después volvió a pasar de vez en cuando mientras editaba:
 
 ```text title="claude code"
 API Error: Opus 5.5's safeguards flagged this message
@@ -180,10 +180,8 @@ El mensaje enlaza a la [política de uso](https://www.anthropic.com/legal/aup) d
 
 El bloqueo también cambió mi forma de trabajar. Como no podía pegar la sesión, le pregunté a Claude Code si podía leer directamente los registros de Cline. Así encontré `~/.cline/data/sessions/`, y con ello las marcas de tiempo que mi entrada anterior decía que no existían. La mayor parte de este artículo sale de ese cambio de enfoque.
 
-El razonamiento en cuestión era el de Qwen3, no el de Claude. Pero un artículo lleno de trazas de razonamiento y de peticiones de un "proceso de pensamiento literal" al parecer se parece mucho a **lo real**. A veces, parecía bastar con usar la palabra "razonamiento" para activar el mecanismo de seguridad.
+El razonamiento en cuestión era el de Qwen3, no el de Claude. Pero un artículo lleno de trazas de razonamiento y de peticiones de un "proceso de pensamiento literal" al parecer se parece mucho a lo real. A veces, parecía bastar con usar la palabra "razonamiento" para activar el mecanismo de seguridad.
 
 Así que acabé haciéndole más o menos la misma pregunta a dos sistemas. El modelo local respondió con una frase que había aprendido en su entrenamiento. El sistema en la nube nunca llegó a responder: una capa alrededor del modelo decidió que la petición no debía llegarle. Solo sé lo que dice el mensaje de error, no cómo funciona el mecanismo de seguridad.
 
 El modelo dijo que no piensa "in the way humans do". Ahora sé más o menos de dónde salió esa frase, y muy poco sobre lo que describe.
-
-Cuando un sistema de IA describe lo que es, ¿qué estamos observando exactamente?

@@ -8,7 +8,7 @@ seo:
   description: "Configuración de un entorno local de programación con IA usando Ollama, Qwen3 14B, Cline y VS Code: qué funcionó, qué no, y por qué el agente importó tanto como el modelo."
 ---
 
-Llevaba un tiempo pensando en mi uso de las herramientas de programación con IA. No solo en si eran útiles, sino en qué estaba consumiendo realmente al usarlas. ¿Cuánto cómputo implicaban? ¿Dónde ocurría? ¿Y en qué momento le estaba pidiendo trabajo a un sistema simplemente porque era posible pedirlo?
+Llevaba un tiempo pensando en mi uso de las herramientas de programación con IA. No solo en si eran útiles, sino en qué estaba consumiendo realmente al usarlas. ¿Cuánto cómputo implicaban? ¿Dónde ocurría?
 
 Estas preguntas se volvieron más difíciles de ignorar cuando empecé a usar [Warp](https://www.warp.dev/) de nuevo después de un tiempo. Mientras tanto, los precios habían cambiado, y en una sola sesión tuve que recargar créditos tres veces.
 
@@ -40,7 +40,7 @@ La arquitectura inicial era algo así:
   steps={['Terminal', 'Agente de programación con IA', 'Ollama', 'Modelo local', 'GPU local']}
 />
 
-Al principio, esto me parecía un solo sistema. Cuando empecé a probarlo, tuvo más sentido tratarlo como varios sistemas conectados entre sí, y una de las primeras cosas que quería entender era de dónde venían las capacidades del conjunto.
+Al principio, esto me parecía un solo sistema. Cuando empecé a probarlo, tuvo más sentido tratarlo como varios sistemas conectados entre sí. Una de las primeras cosas que quería entender era de dónde venían las capacidades del conjunto.
 
 - **Terminal:** el entorno donde se ejecutan el proyecto y el agente.
 - **Agente de programación con IA:** se sitúa entre el modelo y los recursos con los que este necesita interactuar. Gestiona la interacción con el modelo, pone herramientas a su disposición, ejecuta las llamadas a herramientas y le devuelve los resultados.
@@ -49,7 +49,7 @@ Al principio, esto me parecía un solo sistema. Cuando empecé a probarlo, tuvo 
 
 ## Probar distintos modelos locales
 
-Antes de decidirme por un modelo para los experimentos principales, probé varios. No se trataba de encontrar el mejor modelo, sino uno que equilibrara el rendimiento con los límites del hardware. Quería hacerme una idea de qué cambiaba al cambiar el modelo y mantener igual el resto de la configuración.
+Antes de decidirme por un modelo para los experimentos principales, probé varios. Buscaba uno que equilibrara el rendimiento con los límites del hardware. Quería hacerme una idea de qué cambiaba al cambiar el modelo y mantener igual el resto de la configuración.
 
 En Ollama, cambiar de modelo es un comando cada vez. Estos son los que probé:
 
@@ -133,7 +133,7 @@ curl.exe http://localhost:11434/v1/chat/completions `
 
 El modelo no lee el archivo por sí mismo. Si entiende la herramienta, responde con una petición para llamarla; ejecutarla es trabajo del sistema que rodea al modelo.
 
-_Devolvió una llamada a herramienta válida._ Esta es la respuesta al volver a ejecutarla mientras escribía esto:
+Devolvió una llamada a herramienta válida. Esta es la respuesta al volver a ejecutarla mientras escribía esto:
 
 ```json title="respuesta, recortada"
 "message": {
@@ -250,23 +250,23 @@ Las primeras pruebas fueron deliberadamente simples:
 
 Con estas pruebas, la pregunta pasó de si _el modelo puede generar código_ a si _el agente puede trabajar dentro de un entorno de desarrollo_.
 
-Por el camino, algunas de las respuestas de razonamiento del modelo resultaron interesantes por sí mismas. Volveré a ellas en una próxima entrada. Por ahora, las pruebas muestran que la interacción básica con las herramientas funciona, que no es lo mismo que ser usable.
+Por el camino, algunas de las respuestas de razonamiento del modelo resultaron interesantes por sí mismas. Vuelvo a ellas en [No de la manera en que lo hacen los humanos](/es/journal/not-in-the-way-humans-do/). Por ahora, las pruebas muestran que la interacción básica con las herramientas funciona, que no es lo mismo que ser usable.
 
 ## Lo que establecieron los primeros experimentos
 
 En este punto tenía una base que funcionaba: Cline y Qwen3 14B, corriendo en la laptop, capaces de leer, buscar y editar archivos en el repositorio y de ejecutar comandos shell.
 
-Lo más útil que aprendí al montarla es probablemente esto: empecé el experimento pensando sobre todo en modelos locales, y terminé descubriendo cuánto depende de todo el sistema que rodea al modelo.
+Empecé el experimento pensando sobre todo en modelos locales. La mayor parte de lo que aprendí fue sobre el sistema que los rodea.
 
 La configuración funcionaba, pero en la práctica no era realmente usable. El modelo a menudo tardaba tanto en responder o en realizar una acción que, en su estado actual, no lo usaría para el trabajo diario.
 
-Lamentablemente, no puedo decir exactamente cuánto tardaba. Cline no guarda un registro del tiempo dedicado a cada tarea, así que lo que tengo de esta etapa son impresiones, no mediciones. Tampoco quiero adivinar dónde se va ese tiempo. Podría ser el modelo, la cantidad de contexto que se procesa, la interacción con las herramientas o el hardware. Averiguarlo significa medirlo bien, y ese es el siguiente paso.
+No puedo decir exactamente cuánto tardaba. Cline no guarda un registro del tiempo dedicado a cada tarea, así que lo que tengo de esta etapa son impresiones, no mediciones. Tampoco quiero adivinar dónde se va ese tiempo. Podría ser el modelo, la cantidad de contexto que se procesa, la interacción con las herramientas o el hardware. Averiguarlo significa medirlo bien, y ese es el siguiente paso.
 
 _Actualización: Cline sí guarda ese registro. Encontré los logs de la sesión más tarde, y los tiempos están en [No de la manera en que lo hacen los humanos](/es/journal/not-in-the-way-humans-do/)._
 
 ## Local first, no solo local
 
-La configuración también me da una forma práctica de comprobar cuánta inferencia puede manejar mi propia máquina. Los límites probables son el tamaño de la ventana de contexto, la VRAM y el rendimiento en tokens. No se trata de fingir que mi hardware puede hacerlo todo, sino de empezar con lo que ya está disponible y averiguar dónde deja de ser suficiente.
+La configuración también me da una forma práctica de comprobar cuánta inferencia puede manejar mi propia máquina. Los límites probables son el tamaño de la ventana de contexto, la VRAM y el rendimiento en tokens. La idea es empezar con lo que ya está disponible y averiguar dónde deja de ser suficiente.
 
 El proceso es, más o menos:
 

@@ -8,7 +8,7 @@ seo:
   description: "Setting up a local AI coding environment with Ollama, Qwen3 14B, Cline and VS Code: what worked, what didn't, and why the agent mattered as much as the model."
 ---
 
-I had been thinking about my use of AI coding tools for a while. Not only whether they were useful, but what I was actually consuming when I used them. How much computation was involved? Where was it happening? And at what point was I asking a system to do work simply because it was possible to ask?
+I had been thinking about my use of AI coding tools for a while. Not only whether they were useful, but what I was actually consuming when I used them. How much computation was involved? Where was it happening?
 
 These questions became harder to ignore when I started using [Warp](https://www.warp.dev/) again after some time away. The pricing had changed in the meantime, and in a single session I had to top up credits three times.
 
@@ -40,7 +40,7 @@ The initial architecture was something like this:
   steps={['Terminal', 'AI coding agent', 'Ollama', 'Local model', 'Local GPU']}
 />
 
-At first, this looked like one system to me. Once I started testing it, it made more sense to treat it as several systems connected together, and one of the first things I wanted to understand was where the capabilities of the whole were coming from.
+At first, this looked like one system to me. Once I started testing it, it made more sense to treat it as several systems connected together. One of the first things I wanted to understand was where the capabilities of the whole were coming from.
 
 - **Terminal:** the environment where the project and the agent are running.
 - **AI coding agent:** sits between the model and the resources it needs to interact with. It manages the interaction with the model, makes tools available to it, executes tool calls, and sends the results back to the model.
@@ -49,7 +49,7 @@ At first, this looked like one system to me. Once I started testing it, it made 
 
 ## Trying different local models
 
-Before settling on a model for the main experiments, I tried several. The point wasn't to find the best model, but one that balanced performance against the limits of the hardware. I wanted a feeling for what changed when I swapped the model and kept the rest of the setup the same.
+Before settling on a model for the main experiments, I tried several. I was looking for one that balanced performance against the limits of the hardware. I wanted a feeling for what changed when I swapped the model and kept the rest of the setup the same.
 
 Swapping models in Ollama is one command each. These are the ones I tested:
 
@@ -133,7 +133,7 @@ curl.exe http://localhost:11434/v1/chat/completions `
 
 The model doesn't read the file itself. If it understands the tool, it answers with a request to call it, and it's up to whatever sits around the model to run it.
 
-_It returned a valid tool call._ Here is the response from running it again while writing this:
+It returned a valid tool call. Here is the response from running it again while writing this:
 
 ```json title="response, trimmed"
 "message": {
@@ -250,23 +250,23 @@ The first tests were deliberately simple:
 
 These tests moved the question from whether _the model can generate code_ to whether _the agent can work inside a development environment_.
 
-Along the way, some of the model's reasoning responses turned out to be interesting in their own right. I'll come back to those in a later entry. For now, the tests show that the basic tool interaction works, which is not the same as being usable.
+Along the way, some of the model's reasoning responses turned out to be interesting in their own right. I come back to those in [Not in the Way Humans Do](/journal/not-in-the-way-humans-do/). For now, the tests show that the basic tool interaction works, which is not the same as being usable.
 
 ## What the first experiments established
 
 At this point I had a working baseline: Cline and Qwen3 14B, running on the laptop, able to read, search and edit files in the repository and run shell commands.
 
-The most useful thing I learned from setting it up is probably this: I started the experiment thinking mainly about local models, and ended up discovering how much depends on the whole system around the model.
+I started the experiment thinking mainly about local models. Most of what I learned was about the system around them.
 
 The setup worked, but in practice it wasn't really usable. The model often took so long to reply or take an action that I wouldn't rely on it for everyday work in its current state.
 
-Unfortunately, I can't say exactly how long. Cline doesn't keep a record of the time spent on each task, so what I have from this stage are impressions, not measurements. I also don't want to guess where the time goes. It could be the model, the amount of context being processed, the tool interaction, or the hardware. Finding out means measuring it properly, which is the next step.
+I can't say exactly how long. Cline doesn't keep a record of the time spent on each task, so what I have from this stage are impressions, not measurements. I also don't want to guess where the time goes. It could be the model, the amount of context being processed, the tool interaction, or the hardware. Finding out means measuring it properly, which is the next step.
 
 _Update: Cline does keep this record. I found the session logs later, and the timings are in [Not in the Way Humans Do](/journal/not-in-the-way-humans-do/)._
 
 ## Local first, not local only
 
-The setup also gives me a practical way to test how much inference my own machine can handle. The likely limits are context window size, VRAM and token throughput. The point isn't to pretend my hardware can do everything, but to start with what is already available and find out where it stops being enough.
+The setup also gives me a practical way to test how much inference my own machine can handle. The likely limits are context window size, VRAM and token throughput. The idea is to start with what is already available and find out where it stops being enough.
 
 The process is roughly:
 

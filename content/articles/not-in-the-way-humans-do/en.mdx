@@ -28,7 +28,7 @@ The word "conscious" doesn't appear anywhere in my prompts, so the sentence didn
 
 _Who told it that?_
 
-The short answer is probably training. But "probably" was the part I wanted to remove, and removing it turned up more than the answer did.
+The short answer is probably training. But "probably" was the part I wanted to remove.
 
 ## The session
 
@@ -156,13 +156,13 @@ The sentence also didn't start in the reply. It appears first in the thinking tr
 
 One more detail in the Ollama template changed how I read the exchange. The template only includes the thinking from the current turn; thinking from earlier turns is dropped before the conversation reaches the model. So when I asked for its literal thinking on the earlier prompts, the model really couldn't provide it. The traces existed and Cline had saved them, but the model never saw them again.
 
-_Its answer was correct, for a different reason than the one it gave._ It explained the limitation with a description of its own nature, when the cause was in the software around it.
+Its answer was correct, for a different reason than the one it gave. It explained the limitation with a description of its own nature, when the cause was in the software around it.
 
 That runs through the whole session. Some of the model's descriptions of itself were accurate and some weren't, and in both cases it was the surrounding system, not the model, that made it possible to tell which.
 
 ## A curiosity
 
-I drafted this entry with the help of [Claude Code](https://claude.com/claude-code), a cloud coding agent. Twice along the way, once when I pasted in the session data and once while it was drafting this same article, the request was stopped before the model could answer. After that it came back now and then while I was editing:
+I drafted this entry with the help of [Claude Code](https://claude.com/claude-code), a coding agent that runs on my laptop and sends each request to Anthropic's models in the cloud. Twice along the way, once when I pasted in the session data and once while it was drafting this same article, the request was stopped before the model could answer. After that it came back now and then while I was editing:
 
 ```text title="claude code"
 API Error: Opus 5.5's safeguards flagged this message
@@ -180,10 +180,8 @@ The message links to Anthropic's [usage policy](https://www.anthropic.com/legal/
 
 The block also changed how I worked. Since I couldn't paste the session in, I asked Claude Code whether it could read Cline's records directly instead. That's how I found `~/.cline/data/sessions/`, and with it the timestamps my previous entry said didn't exist. Most of this article comes from that change of approach.
 
-The reasoning in question was Qwen3's, not Claude's. But an article full of thinking traces and requests for a "literal thinking process" apparently looks a lot like **the real thing**. At times, even using the word "reasoning" seemed to be enough to trigger the safeguard.
+The reasoning in question was Qwen3's, not Claude's. But an article full of thinking traces and requests for a "literal thinking process" apparently looks a lot like the real thing. At times, even using the word "reasoning" seemed to be enough to trigger the safeguard.
 
 So I ended up asking two systems more or less the same question. The local model answered with a sentence it had learned in training. The cloud system never got as far as an answer: a layer around the model decided the request shouldn't reach it. I only know what the error message says, not how the safeguard works.
 
 The model said it doesn't think "in the way humans do." I now know roughly where that sentence came from, and very little about what it describes.
-
-When an AI system describes what it is, what exactly are we observing?
