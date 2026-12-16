@@ -13,7 +13,9 @@ type JsonLd = Record<string, unknown>
 export function articlePageJsonLd(slug: string, locale: Locale): JsonLd[] {
   const mdx = getArticleContent(slug, locale)
   if (!mdx || mdx.frontmatter.status !== 'published') return []
-  const { title, date, thumbnail, seo } = mdx.frontmatter
+  const { title, date, published, thumbnail, seo } = mdx.frontmatter
+  const fullDate = /^\d{4}-\d{2}-\d{2}$/
+  const publishedDate = published ?? date
   const pageUrl = `${SITE_URL}${localizePath(`/journal/${slug}/`, locale)}`
 
   const node: JsonLd = {
@@ -24,8 +26,10 @@ export function articlePageJsonLd(slug: string, locale: Locale): JsonLd[] {
     url: pageUrl,
     mainEntityOfPage: pageUrl,
     inLanguage: mdx.locale,
+    // When the work was done, if the article went online later.
+    ...(published && { dateCreated: date }),
     // Google wants a full date; month- or year-only entries leave it out.
-    ...(/^\d{4}-\d{2}-\d{2}$/.test(date) && { datePublished: date }),
+    ...(fullDate.test(publishedDate) && { datePublished: publishedDate }),
     ...(thumbnail && { image: `${SITE_URL}${encodeURI(thumbnail)}` }),
     author: { '@id': PERSON_ID },
     publisher: { '@id': PERSON_ID },

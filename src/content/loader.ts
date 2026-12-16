@@ -42,8 +42,16 @@ export interface VideoStripFrontmatter extends VideoClip {
 
 export interface ArticleFrontmatter {
   title: string
-  /** ISO 8601 date ("2026-11-15"), a month ("2026-11") or a year ("2026"). */
+  /**
+   * When the work was done: an ISO 8601 date ("2026-11-15"), a month
+   * ("2026-11") or a year ("2026").
+   */
   date: string
+  /**
+   * When the article went online, as a full date, if later than `date`. The
+   * article page then shows both; the list shows and sorts by `date` only.
+   */
+  published?: string
   summary: string
   /**
    * `soon` articles are listed but not linked until they are `published`.
@@ -130,13 +138,22 @@ export function getArticleContent(
   return isDraft && import.meta.env.PROD ? undefined : document
 }
 
+/**
+ * The publication date to show next to `date`, as a month ("2026-12"), or
+ * `undefined` when there is none or it falls in the same month as `date`.
+ */
+export function documentedMonth(frontmatter: ArticleFrontmatter) {
+  const month = frontmatter.published?.slice(0, 7)
+  return month && month !== frontmatter.date.slice(0, 7) ? month : undefined
+}
+
 export interface ArticleEntry {
   slug: string
   frontmatter: ArticleFrontmatter
 }
 
 /**
- * Every article (no drafts in production), newest first. Slugs come from the `content/articles/<slug>`
+ * Every article (no drafts in production), newest first by `date`. Slugs come from the `content/articles/<slug>`
  * folders; a locale without a translation falls back to the default language.
  */
 export function getArticles(locale: Locale): ArticleEntry[] {
@@ -154,3 +171,38 @@ export function getArticles(locale: Locale): ArticleEntry[] {
         parseFlexibleDate(a.frontmatter.date)
     )
 }
+
+export const ARTICLE_SORTS = ['date', 'documented', 'title'] as const
+export type ArticleSort = (typeof ARTICLE_SORTS)[number]
+
+/**
+ * The articles in another order: `date` and `documented` newest first (an
+ * article without `published` counts as documented on its `date`), `title`
+ * from A to Z. `reverse` flips it.
+ */
+export function sortArticles(
+  articles: ArticleEntry[],
+  sort: ArticleSort,
+  reverse: boolean,
+  locale: Locale
+): ArticleEntry[] {
+  const time = (entry: ArticleEntry) =>
+    parseFlexibleDate(
+      sort === 'documented'
+        ? (entry.frontmatter.published ?? entry.frontmatter.date)
+        : entry.frontmatter.date
+    )
+  const sorted = [...articles].sort((a, b) =>
+    sort === 'title'
+      ? a.frontmatter.title.localeCompare(b.frontmatter.title, locale)
+      : time(b) - time(a)
+  )
+  return reverse ? sorted.reverse() : sorted
+}
+
+export const ARTICLE_TYPES = ['note', 'video'] as const
+export type ArticleType = (typeof ARTICLE_TYPES)[number]
+
+/** A `video` entry has a strip of frames; everything else is a `note`. */
+export const articleType = (frontmatter: ArticleFrontmatter): ArticleType =>
+  frontmatter.strip ? 'video' : 'note'

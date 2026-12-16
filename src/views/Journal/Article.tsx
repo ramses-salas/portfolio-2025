@@ -7,7 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { useScrollbar } from '@14islands/r3f-scroll-rig'
 import type { MDXComponents } from 'mdx/types'
-import { getArticleContent } from '../../content/loader'
+import { documentedMonth, getArticleContent } from '../../content/loader'
 import { mdxComponents } from '../../content/mdxComponents'
 import { intlLocale } from '../../i18n/locales'
 import { useLocale } from '../../i18n/useLocale'
@@ -175,6 +175,7 @@ export function Article() {
   if (!mdx) return <Navigate to="/journal/" replace />
 
   const { Content, frontmatter } = mdx
+  const documented = documentedMonth(frontmatter)
 
   return (
     <article
@@ -196,6 +197,10 @@ export function Article() {
       <header className="mb-10 flex flex-col gap-3 xl:mt-40">
         <span className="article-heading font-pp-neue-montreal text-xs tracking-wide text-gray-600 uppercase">
           {formatFlexibleDate(frontmatter.date, intlLocale(locale))}
+          {documented &&
+            ` · ${t('journal.documented', {
+              date: formatFlexibleDate(documented, intlLocale(locale)),
+            })}`}
         </span>
         <h1 className="article-heading font-syne text-4xl text-white lg:text-5xl">
           {frontmatter.title}

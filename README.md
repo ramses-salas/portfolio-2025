@@ -123,7 +123,7 @@ In a project's `info` frontmatter, `header` is a key (`team`, `tools`, `ai`, `ty
 
 ### Journal articles
 
-`/journal` lists every folder in `content/articles/`, newest first, and `/journal/<slug>` renders the article.
+`/journal` lists every folder in `content/articles/`, newest first by `date`, and `/journal/<slug>` renders the article.
 
 An article can be as short as a couple of sentences with an `<Image>` or `<Video>`. Each document has this frontmatter, followed by plain MDX prose:
 
@@ -140,7 +140,9 @@ seo:
 ---
 ```
 
-Quote the `date` so YAML keeps it as a string. To publish, write the body and set `status: published`. New article folders are picked up by the prerender script automatically.
+`date` is when the work was done. If the article went online later, add `published: '2026-12-15'` (a full date): the article page then shows "06 Oct 2026 · documented Dec 2026" (the list shows and sorts by `date` only), and the structured data gives `date` as `dateCreated` and `published` as `datePublished`. Both dates in the same month show as one.
+
+Quote the dates so YAML keeps them as strings. To publish, write the body and set `status: published`. New article folders are picked up by the prerender script automatically.
 
 ### Adding a project or page
 
