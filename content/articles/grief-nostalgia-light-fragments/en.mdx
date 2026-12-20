@@ -10,7 +10,7 @@ strip:
   to: 0.75
 seo:
   title: 'Grief & Nostalgia: Light Fragments | Journal | Ramses Salas'
-  description: 'An animation by Ramses Salas in which a tree made of light appears in the dark, then comes apart. Shaped during the Visualizing Noise course at the School of Machines, Making & Make-Believe.'
+  description: 'An animation by Ramses Salas about grief and nostalgia: a tree of light that grows and fades to a reversed tin whistle recording. Made with Strudel, TouchDesigner and Blender during the Visualizing Noise course at the School of Machines, Making & Make-Believe.'
 ---
 
 <Video
@@ -21,13 +21,15 @@ seo:
   thresholdGray={0.1}
 />
 
-*Grief & Nostalgia: Light Fragments* is an animation I made during [*Visualizing Noise*](https://web.archive.org/web/20260211151127/https://www.schoolofma.org/programs/p/early2026-visualizing-noise), a five-week online course guided by [Abigail Portner](https://www.abigailportner.com/) at the [School of Machines, Making & Make-Believe](https://www.schoolofma.org/). Each session asked us to draw inspiration from one medium and work in another: sound to drawing, film to music, words to visuals. The tree of light is where I ended up.
+_Grief & Nostalgia: Light Fragments_ is an animation I made during [_Visualizing Noise_](https://web.archive.org/web/20260211151127/https://www.schoolofma.org/programs/p/early2026-visualizing-noise), a five-week online course guided by [Abigail Portner](https://www.abigailportner.com/) at the [School of Machines, Making & Make-Believe](https://www.schoolofma.org/). Each session asked us to draw inspiration from one medium to another: sound to drawing, film to music, words to visuals. This is where I ended up.
 
 Most of what I write here is about how systems behave. This entry is closer to the process itself: the decisions, the detours, and what I was going through while making it. I'm putting it together from what I kept along the way: drawings, recordings and tests.
 
 ## Film to music
 
-The first exercise was to draw what we heard while Abby played different sounds.
+As usual, the course started by introducing ourselves. All the participants had very distinct backgrounds and interests: some were working in the arts, others in more technical fields, and others were just curious. It felt like we were all eager to see what we were about to learn and create.
+
+The first exercise was to draw what we heard while Abby played different soundtracks. Some were creepy, accelerating, romantic or nostalgic, and they changed one after another, with no time to plan. I found it a good exercise to stop thinking and just flow.
 
 <Image
   className="mx-auto my-8 max-w-2xl"
@@ -38,7 +40,7 @@ The first exercise was to draw what we heard while Abby played different sounds.
   loading="lazy"
 />
 
-The homework went the other way: compose four minutes of music for a silent film, Joseph Cornell's [*The Midnight Party*](https://www.youtube.com/watch?v=zhrolnhPo-s).
+The homework invited us to go the other way: create four minutes of music for a silent film, Joseph Cornell's [_The Midnight Party_](https://www.youtube.com/watch?v=zhrolnhPo-s). Any approach was valid.
 
 <YouTube
   id="zhrolnhPo-s"
@@ -46,30 +48,29 @@ The homework went the other way: compose four minutes of music for a silent film
   thumbnail="/journal/grief-nostalgia-light-fragments/midnight-party.webp"
 />
 
-I made mine in [Strudel](https://strudel.cc/), where music is written as code. It started from a single sine wave:
+Since I had some previous experience with [Strudel](https://strudel.cc/), I decided to dust it off and come back to it. I started with the bass, a single sine wave:
 
-<Strudel title="Starting point, live">
+<Strudel title="Starting point, live" note="Press play and move the sliders to modulate the signal. It's a low bass, so you'll need headphones or speakers that can play low frequencies; most laptop and phone speakers won't.">
 
 ```js
-setCps(150 / 60 / 4)
+setcpm(150 / 4)
 
-$ARP1:
-  s("sine")
+$: s('sine')
   .room(0.6)
   .delay(0.25)
-  .lpf(slider(47.1,0,300))
-  .lpenv(slider(4.45,0,10))
-  .lpattack(slider(3.68,0,10))
+  .lpf(slider(298.5, 0, 300))
+  .lpenv(slider(7.81, 0, 10))
+  .lpattack(slider(6.99, 0, 10))
   ._scope()
 ```
 
 </Strudel>
 
-The first line sets the tempo: 150 beats per minute, four beats to a cycle. Every sketch shares it. After that, each line changes the sound a little. `room` and `delay` add space and echo, and the three sliders shape a low-pass filter that opens slowly at the start of each note.
+The first line sets the tempo. Strudel counts in cycles, not beats, so 150 beats per minute (BPM) with four beats to a cycle becomes 150 / 4 cycles per minute. Every sketch shares it. After that, each line modifies the sound a little. `room` and `delay` add space and echo, and the three sliders shape a low-pass filter that opens slowly at the start of each note.
 
-The last line, `._scope()`, draws the waveform as it plays, so in a way the code was doing the first exercise too. Press play and move the sliders, and the drawing changes with the sound.
+The last line, `._scope()`, draws the waveform as it plays. So in a way I was already visualizing noise.
 
-A small creature in the film moves like an amoeba, and one of the scenes has birds in the background. Each sound is a single line, and both are in this editor:
+A small creature in the film looked like an amoeba to me, and one of the scenes had birds in the background. Each sound is a single line, and both are in this editor:
 
 <Strudel
   title="Amoeba and birds, live"
@@ -77,29 +78,68 @@ A small creature in the film moves like an amoeba, and one of the scenes has bir
 >
 
 ```js
-setCps(150 / 60 / 4)
+setcpm(150 / 4)
 samples('github:tidalcycles/dirt-samples')
 
 // amoeba
-$: n(irand(32).seg(8).rib(10,1)).s("wind").decay(0.7).gain(0.1).room(1).roomsize(7)
+$: n(irand(32).seg(8).rib(10, 1))
+  .s('wind')
+  .decay(0.7)
+  .gain(0.1)
+  .room(1)
+  .roomsize(7)
 
 // birds
-$: n(irand(24).seg(8).rib(1055,1)).s("birds").decay(0.7).gain(0.01).room(1).roomsize(7).fast(1)
+$: n(irand(24).seg(8).rib(1055, 1))
+  .s('birds')
+  .decay(0.7)
+  .gain(0.01)
+  .room(1)
+  .roomsize(7)
+  .fast(1)
 ```
 
 </Strudel>
 
-`irand(32).seg(8)` picks eight random numbers per cycle, and `rib(10,1)` keeps replaying one of those cycles, so the randomness settles into a short phrase that repeats. Each number chooses one of Strudel's wind samples, cut short by `decay` and placed in a large `room`. The birds line works the same way, with bird samples instead of wind and a different cycle to repeat.
+`irand(32).seg(8)` picks eight random numbers per cycle, and `rib(10,1)` loops the pattern inside an offset for a number of cycles: here it starts at cycle 10 and loops one cycle, so the randomness settles into a short phrase that repeats. Each number chooses one of Strudel's samples. `decay` makes each sound fade out, `room` adds reverb and `roomsize` makes the space it simulates larger. The birds line works in a similar way, with bird samples instead of wind and a different cycle to repeat.
 
-Then I recorded each part in [Audacity](https://www.audacityteam.org/) and arranged them quickly on a timeline. The file is still called "unfinished", which is accurate.
+Under them, a chord progression in D minor:
 
-<Audio src="/journal/grief-nostalgia-light-fragments/soundtrack.mp3" title="Soundtrack, unfinished" />
+<Strudel
+  title="Chord progression, live"
+  note="Press play and move the sliders to change the filter and the volume."
+>
+
+```js
+setcpm(150 / 4)
+samples('github:tidalcycles/dirt-samples')
+
+// prettier-ignore
+$: n("6 1 3 6, 1 3 5 1, 3 5 7 3")
+  .slow(4)
+  .s('gm_fx_atmosphere')
+  .scale('d:minor')
+  .lpf(slider(2510, 0, 5000))
+  .room(2)
+  .roomsize(2)
+  .gain(slider(0.191, 0, 1))
+  ._punchcard()
+```
+
+</Strudel>
+
+Honestly, I didn't get too far in this session. Since I couldn't play back the video at the same time, I spent most of the time finding a way to record the different samples and put them together. At first I thought about using [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve), but I needed to configure the audio outputs and I was running out of patience. A quicker option was my good old friend [Audacity](https://www.audacityteam.org/): although it's a UI nightmare, it let me record the samples directly, out of the box, and arrange them quickly on a timeline. The file is still called "unfinished", which is accurate.
+
+<Audio
+  src="/journal/grief-nostalgia-light-fragments/soundtrack.mp3"
+  title="Soundtrack, unfinished"
+/>
 
 ## Words to visuals
 
-In the second session we wrote down words for what we heard in our own homework. Some of mine were *buzz, tension, hope, sparks, birds, electricity, pulse, bells, high-pitch*.
+In the second session, the assignment was to write down words for what we heard in our own homework. Some of mine were _buzz, tension, hope, sparks, birds, electricity, pulse, bells, high-pitch_.
 
-Then we had to make them visible. I made a particle simulation in [TouchDesigner](https://derivative.ca/): a thin blue line that opens into branches, breaks apart and starts again. Looking at it now, it was already trying to be a tree.
+The idea was to use them as inspiration to create a visual piece. I used [TouchDesigner](https://derivative.ca/) since I had wanted to come back to it and do particle simulations for a long time.
 
 <Video
   className="my-8"
@@ -109,7 +149,7 @@ Then we had to make them visible. I made a particle simulation in [TouchDesigner
   thresholdGray={0.2}
 />
 
-The particles come from TouchDesigner's `particlesGpu` component. Its _Extra Forces_ input, which takes a CHOP, turned out to be the interesting part. I connected a Constant CHOP that defines one extra force, with a position, a radius, an amount and a direction. Combined with the upward wind and the turbulence, that single force is what shapes the line.
+For me, the particles were like the sparks. I thought their tiny shape fitted the high-pitched notes and bells, while the movement gave it a meditative, hopeful quality. They came from TouchDesigner's `particlesGpu` component. Its `Extra Forces (CHOP)` input was a new part I was discovering. It required a `Constant CHOP` that defines an extra force, with its position, direction, strength and radius. Combined with the upward wind and the turbulence, it was already looking like some branches.
 
 <Image
   className="my-8"
@@ -122,17 +162,20 @@ The particles come from TouchDesigner's `particlesGpu` component. Its _Extra For
 
 ## Emotions to material
 
-By the third session, each of us was somewhere else. We had the same starting point and the same exercises. How did we end up on such different paths?
+By the third session, each of us was somewhere else. We had the same starting point and the same exercises, but the mediums we were using allowed us to explore different directions and expressions.
 
-The third session was about emotions, nostalgia in particular. I kept wondering what else, besides code, I could make sound with, and remembered my most recent elf-fantasy purchase: a tin whistle. I had been practicing since I bought it, so I gave it a try.
+This one was about emotions, nostalgia in particular, and how to translate it into something. I kept wondering what else, besides code, I could make sound with, and remembered my most recent elf-fantasy purchase: a tin whistle. I thought it could produce a very nostalgic sound, and I'd spare myself doing the audio configuration for DaVinci.
 
-I chose *Inuyasha's Lullaby*, a song that takes me back to being a teenager, which was hard to ignore in a session about nostalgia. I used [this cover by Windy Whistle](https://www.youtube.com/watch?v=uNA4bAwubEo) as a reference. This is my recording:
+I chose _Inuyasha's Lullaby_, a song that takes me back to being a teenager, and I was already practicing it. I used [this cover by Windy Whistle](https://www.youtube.com/watch?v=uNA4bAwubEo) as a reference. This is my recording:
 
-<Audio src="/journal/grief-nostalgia-light-fragments/tin-whistle.mp3" title="Tin whistle, Inuyasha's Lullaby" />
+<Audio
+  src="/journal/grief-nostalgia-light-fragments/tin-whistle.mp3"
+  title="Tin whistle, Inuyasha's Lullaby"
+/>
 
-It isn't perfect, but it was material I could work with.
+Good enough for some heavy postprocessing.
 
-During this period I was also grieving different things in my life. That gave me the idea of reversing the recording for the final piece, to hear what coming back might sound like. A familiar song, going the wrong way, felt about right.
+During this period I was also grieving different relationships in my life. That gave me the idea to reverse the recording, since I kept feeling I wanted to come back to a previous time. I also added some reverb and echo to it which is my opinion added some ethereal feeling to it.
 
 The visuals kept developing alongside the sound. This is how the particles looked by then, with the reversed song:
 
@@ -145,7 +188,7 @@ The visuals kept developing alongside the sound. This is how the particles looke
   thresholdGray={0.2}
 />
 
-I also started making them glow and adding smooth gradients. In the TouchDesigner network, a Luma Blur uses the particles' depth to decide how much to blur them, and the result is screened back over the sharp version. A Bloom adds the glow, and a Lookup with a Ramp maps the brightness onto a gradient from dark green to white.
+I also started making them glow and adding smoother gradients. In the TouchDesigner network, a `Luma Blur` uses the particles' depth to decide how much to blur them, and the result is screened back over the sharp version. A `Bloom` component adds the glow, and a `Lookup` with a `Ramp` maps the brightness and allows me to control the hue of the system.
 
 <Image
   className="my-8"
@@ -158,7 +201,7 @@ I also started making them glow and adding smooth gradients. In the TouchDesigne
 
 ## Particles to a tree
 
-In the fourth session I wanted the visuals to become more clearly a tree. I was working from the idea of energy emerging and fading as part of the cycle of life, and a tree seemed like the right form for it. I remembered a [procedural tree generator](https://rc12.gumroad.com/l/fantasytree) for [Blender](https://www.blender.org/) that I had found on Gumroad, and decided to adapt it and see what I could animate.
+In the fourth session I wanted the visuals to become more clearly a tree. I was working from the idea of energy emerging and fading as a way to represent the cycles of life. I remembered a [procedural tree generator by Rc12](https://rc12.gumroad.com/l/fantasytree) for [Blender](https://www.blender.org/) that I had found on Gumroad, and decided to adapt it and see what I could animate.
 
 <Image
   className="my-8"
@@ -169,15 +212,15 @@ In the fourth session I wanted the visuals to become more clearly a tree. I was 
   loading="lazy"
 />
 
-The tree is generated with geometry nodes, so instead of modeling it by hand I can change its parameters and animate them. I started with the leaves and gave them an emission material, so they light the scene themselves. Then I animated their size and the wind strength, so the light grows, moves and dims in a loop.
+The tree is generated with [Geometry Nodes](https://docs.blender.org/manual/en/latest/editors/geometry_node.html), so instead of modeling it by hand I could change its parameters and animate them. I started with the leaves and gave them an emission material, so they light the scene themselves. Then I animated their size and the wind strength, so the light grows, moves and dims in a loop.
 
-The leaves come out of the dark, a few drift off, and the rest fade. With the reversed recording as its sound, that became the animation at the top of this entry.
+The leaves came out of the dark, a few drifted, and the rest faded away. With the reversed recording as its sound, that became the animation at the top of the entry.
 
 ## Screen to glass
 
-In the last session, Abby asked us to think about where our pieces could live. I imagined mine inside a glass object, a bit like the rose in *Beauty and the Beast*. To get the tree in there, I thought of [Pepper's ghost](https://en.wikipedia.org/wiki/Pepper%27s_ghost): a sheet of glass or clear acrylic, set at an angle, reflects an image from a hidden screen, so the image seems to float in the space behind it.
+In the last session, Abby asked us to think about where our pieces could live. I imagined mine inside a glass object, a bit like the rose in _Beauty and the Beast_: fragile, and a symbol of time and broken relationships. To get the tree in there, I thought of the [Pepper's ghost](https://en.wikipedia.org/wiki/Pepper%27s_ghost) effect: a sheet of glass or clear acrylic, set at an angle, that reflects an image from a hidden screen, so the image seems to float in the space behind it.
 
-Cutting acrylic to the exact shape of the container turned out to be harder than it looks. For a quick test, I used my tablet as the screen:
+Cutting acrylic to the exact shape of the container turned out to be harder than it thought. For a quick test, I used my tablet as the screen:
 
 <Image
   className="mx-auto my-8 max-w-sm"
@@ -192,12 +235,14 @@ It's rough, but it was enough to see the light sitting inside the glass instead 
 
 ## Looking back
 
-The whole process was therapeutic. It was also good to see where everyone else ended up: quilting, plasticine figures, soundscapes of cities, and even cleaning a studio in order to keep creating things. We had the same exercises, but each of us brought different material to them, and that seems to be where the paths split.
+The whole process was quite therapeutic, emotional and very experimental. I especially enjoyed the freedom of moving from one medium to another and the synesthetic aspect of it. It was also interesting to see where everyone else ended up: quilting, plasticine figures, soundscapes of cities, and even cleaning a studio in order to keep creating things.
 
-I started by drawing a sound and ended with a tree.
-
-I wrote a few lines during the process. They read now as part declaration, part omen:
+At the end of the process, I wanted to encapsulate the entire experience in a few poetic lines. They read now as part declaration, part omen:
 
 > to sit with what lingers,<br />
 > to honor what once was,<br />
 > to open into the here and now.
+
+## Want to try it yourself?
+
+I saw recently some posts at [Abby's Instagram](https://www.instagram.com/abbyportner/) with similar workshops. Totally recommended if you want to give it a try 🖤

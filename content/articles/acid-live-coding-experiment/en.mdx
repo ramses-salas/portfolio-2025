@@ -1,0 +1,168 @@
+---
+title: 'ACID: Live Coding Experiment'
+date: '2025-09-08'
+summary: 'A short acid piece written as code in Strudel, with Hydra visuals running in the same editor. Made between the two sessions of a live coding workshop with Alexandra Cárdenas.'
+status: draft
+strip:
+  duration: 24
+seo:
+  title: 'ACID: Live Coding Experiment | Journal | Ramses Salas'
+  description: 'A short acid piece by Ramses Salas, written as code in Strudel with Hydra visuals, made during the Scripting Sound live coding workshop with Alexandra Cárdenas at Berlin New Media Week 2025.'
+---
+
+<Video
+  className="mb-8"
+  src="/journal/acid-live-coding-experiment/loop.webm"
+  videoURL="https://vimeo.com/1255718687"
+  thresholdWhite={0.5}
+  thresholdGray={0.2}
+/>
+
+_ACID_ is a short piece I wrote as code in [Strudel](https://strudel.cc/), with visuals from Hydra running in the same editor. I made it during [_Scripting Sound: Artistic Practices in Live Coding_](https://berlinnewmediaweek.com/en/program-schedule/alexandra-cardenas-scripting-sound-artistic-practices-in-live-coding), a two-day workshop by [Alexandra Cárdenas](https://alexandracardenas.com/) at [MotionLab.Berlin](https://motionlab.berlin/), part of [Berlin New Media Week](https://berlinnewmediaweek.com/en) 2025.
+
+{/* TODO: one or two sentences on why you signed up / where you were with live coding before. */}
+
+## The workshop
+
+Alexandra Cárdenas is a composer, live coder and sound artist from Bogotá, based in Berlin. The workshop ran over two afternoons, on 6 and 7 September, and was an introduction to Strudel.
+
+{/* TODO: what happened in the sessions: exercises, what she showed, anything she said that stuck. */}
+
+## Strudel
+
+Strudel is a live coding environment that runs in the browser. Music is written as patterns: short lines of code that describe what plays and when, repeating over a cycle. Changing a line and re-evaluating it changes the sound without stopping the music, which is what makes it usable for live performance. It is a JavaScript version of [TidalCycles](https://tidalcycles.org/), the pattern language most live coders work with.
+
+{/* TODO: a minimal example with <Strudel>, e.g. one drum line, explained in plain steps. */}
+
+## Learning from other live coders
+
+After the first session, I went looking on YouTube for people using Strudel in their own work. Two videos shaped the piece: [Switch Angel](https://www.youtube.com/@im_switch_angel) chopping breakbeats with code, and [DJ_Dave](https://www.youtube.com/@dj_dave____) walking through the making of the track _Hard Refresh_.
+
+<YouTube
+  id="5yiwpxQtwhk"
+  title="Switch Angel, Chopping breakbeats with CODE"
+  thumbnail="/journal/acid-live-coding-experiment/switch-angel.webp"
+/>
+
+<YouTube
+  id="W24pteoigXk"
+  title="DJ_Dave, My process making my track Hard Refresh"
+  thumbnail="/journal/acid-live-coding-experiment/dj-dave.webp"
+/>
+
+{/* TODO: which technique came from which video. Candidates visible in the code: arrays of patterns switched with pick(…, BEAT), slice/chop on a sample, sliders on filters, _punchcard()/_scope() visual feedback. */}
+
+## The piece
+
+The recording is from the night between the two sessions. The code is split into named patterns that play at the same time, each one muted or brought in as the piece goes on.
+
+### Pad
+
+The piece starts with a pad: one sustained sample, `swpad:0`, from [Switch Angel](https://www.youtube.com/@im_switch_angel)'s sample library, loaded from GitHub with `samples('github:switchangel/pad')`. It plays at a low volume. A low-pass filter sits on top, and its cutoff comes from a slider called `INIT`, from 0 to 2000 Hz. At 0 the filter lets nothing through, so the pad is silent until the slider moves. `._spectrum()` draws the frequencies under the line as they play.
+
+<Strudel
+  title="Pad, live"
+  note="Press play, then drag the slider to the right to open the filter."
+>
+
+```js
+samples('github:switchangel/pad')
+
+const INIT = slider(0, 0, 2000)
+
+$INIT_PAD: s("swpad:0").gain(.4).lpf(INIT)._spectrum()
+```
+
+</Strudel>
+
+{/* TODO: how the pad was used in the performance (opened at the start? how slowly?). */}
+
+### Bassline
+
+The bassline starts from random numbers. `irand(16)` picks whole numbers from 0 to 15, and `segment(8)` takes eight of them per cycle, each one a note. On its own that would be a different melody every cycle. `rib(90, 1)` cuts out one cycle of that random sequence, starting at cycle 90, and loops it, so the same eight notes repeat.
+
+The notes play on a square and a sawtooth wave at once. `transpose("[-24, 0]")` adds a copy two octaves lower, and `struct("x*16")` plays sixteen notes per cycle. The rest shapes the sound: a short `decay`, `coarse` to roughen it, a high-pass at 150 Hz to clear the low end, and a low-pass filter on a slider with its own envelope. Most of the movement in an acid line comes from that filter. `pan` moves it from left to right, `distort` adds grit, and `euclid(16, 32)` spreads sixteen hits over thirty-two steps.
+
+<Strudel
+  title="Bassline, live"
+  note="Press play, then move the two sliders to open and close the filter."
+>
+
+```js
+const BEAT = 0
+
+const POSTGAIN = [
+  "{.8}",
+  "{.3 .8}%8",
+  "{.3 .8}%8",
+]
+
+$BASSLINE: n(irand(16).segment(8).rib(90, 1))
+  .sound("[square, sawtooth]")
+  .sound("[z_sine, sawtooth]")
+  .struct("x*16")
+  .sustain(.5)
+  .transpose("[-24, 0]")
+  .coarse(2)
+  .decay(.075)
+  .gain(.75)
+  .hpf(150)
+  .lpf(slider(1000,0, 1000))
+  .lprelease(0)
+  .lpenv(slider(5,0,5))
+  .pan(sine.range(0,1))
+  .postgain(pick(POSTGAIN, BEAT))
+  .distort("2.2:.4")
+  .euclid(16,32)
+```
+
+</Strudel>
+
+{/* TODO: how the bassline was built up live (which lines were commented in, in what order). */}
+
+### Drums
+
+{/* TODO: $DRUMS. Kick structure and hi-hat speed picked from arrays by BEAT, TR-808 hats with jux(rev), euclid(4,8) added live. */}
+
+### Voice chop
+
+{/* TODO: $VOICE_CHOP. "heartbeat" sample, slice(8) and chop(32), filter on a slider. Where the sample comes from. */}
+
+## Visuals with Hydra
+
+[Hydra](https://hydra.ojack.xyz/) is a live coding video synthesizer by Olivia Jack. Visuals are built by chaining functions: a source like a shape or noise, then transformations like rotation, scale and modulation. Strudel [includes it](https://strudel.cc/learn/hydra/), so the visuals and the music are written in the same file and run behind the code.
+
+<Strudel
+  title="Hydra visuals, live"
+  note="Press play to start the visuals. Change BEAT to 1 and press Ctrl+Enter to switch the pattern that blends them to black."
+>
+
+```js
+await initHydra()
+
+const BEAT = 0
+const start = 0.5
+
+// HYDRA - CONFIG
+
+speed = 0.2;
+shape(50, 0.2, start)
+	.color(0.5, 0.183, 50)
+	.scale(() => Math.max(0, Math.sin(time * 2)) + 1 * 2)
+	.repeat(() => Math.sin(time) * 10)
+	.modulateRotate(o0)
+	//.modulateRotate(o0)
+	.scale(() => Math.max(0, Math.sin(time * 2)) + 1 * 0.096)
+	.modulate(noise(2.486, 2))
+	.rotate(1, .2)
+    .blend(solid(0,0,0), H(pick(["0", "[-1 -5]*2"], BEAT)))
+	.out(o0);
+```
+
+</Strudel>
+
+{/* TODO: explain the chain in plain steps (shape → color → scale/repeat on Math.sin(time) → modulateRotate(o0) feedback → modulate(noise) → rotate). The visuals follow the pattern, not the audio: H() turns the BEAT-picked pattern into the amount of black blended over the image. */}
+
+## What I noticed
+
+{/* TODO: observations. One last observation or a dry closing line, no summary of lessons. */}
